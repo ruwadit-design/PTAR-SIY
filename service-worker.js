@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ptar-siy-v2';
+const CACHE_NAME = 'ptar-siy-v3';
 const ASSETS = [
   './',
   './index.html',
