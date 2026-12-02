@@ -1,7 +1,5 @@
 <!DOCTYPE html>
 <html lang="es">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -14,6 +12,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icono-192.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html,body{-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
@@ -212,9 +212,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .status-item{background:rgba(255,255,255,.05);padding:12px;border-radius:10px;text-align:center;border:1px solid rgba(255,255,255,.1)}
 .status-value{font-size:1.5em;font-weight:700;color:#4ade80}
 .status-label{font-size:.7em;opacity:.7;text-transform:uppercase;margin-top:4px}
-.status-ok{color:#4ade80}
-.status-warn{color:#fbbf24}
-.status-error{color:#ef4444}
 .diagram-container{background:rgba(255,255,255,.05);border-radius:12px;padding:15px;margin:10px 0;border:1px solid rgba(255,255,255,.1)}
 .diagram-flow{display:flex;flex-direction:column;gap:8px}
 .diagram-unit{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);border-radius:8px;padding:10px;text-align:center;font-size:.8em}
@@ -439,8 +436,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 </div></div></div>
 </div>
 
-<!-- MÓDULO REPORTES - VERSIÓN PDF PROFESIONAL -->
-<!-- MÓDULO REPORTES - VERSIÓN PDF PROFESIONAL CON LOGO SIY -->
+<!-- MÓDULO REPORTES -->
 <div class="module" id="mod-reportes">
 <div class="card">
 <div class="card-header" onclick="toggleCard(this)">
@@ -546,94 +542,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 </div>
 </div>
 
-<!-- Formulario del reporte -->
-<div id="reportForm" style="display:none">
-
-<!-- Datos generales -->
-<div class="section-title info">📋 Datos Generales</div>
-<div class="form-row">
-<div class="form-group"><label class="form-label">No. de Reporte</label><input type="text" class="form-input" id="rpNumero" placeholder="Ej: 2026-001"></div>
-<div class="form-group"><label class="form-label">Fecha</label><input type="date" class="form-input" id="rpFecha"></div>
-</div>
-<div class="form-row">
-<div class="form-group"><label class="form-label">Área / Ubicación</label><input type="text" class="form-input" id="rpArea" placeholder="Ej: PTAR Principal"></div>
-<div class="form-group"><label class="form-label">Equipo / TAG</label><input type="text" class="form-input" id="rpEquipo" placeholder="Ej: Bomba-01"></div>
-</div>
-<div class="form-row">
-<div class="form-group"><label class="form-label">Marca / Modelo</label><input type="text" class="form-input" id="rpMarca"></div>
-<div class="form-group"><label class="form-label">No. Serie</label><input type="text" class="form-input" id="rpSerie"></div>
-</div>
-<div class="form-row">
-<div class="form-group"><label class="form-label">No. Económico</label><input type="text" class="form-input" id="rpEconomico"></div>
-<div class="form-group"><label class="form-label">Tipo de Mantenimiento</label><select class="form-select" id="rpTipo"><option>Preventivo</option><option>Correctivo</option><option>Predictivo</option><option>Inspección</option></select></div>
-</div>
-<div class="form-row">
-<div class="form-group"><label class="form-label">Técnico que realiza</label><input type="text" class="form-input" id="rpTecnico" placeholder="Nombre del técnico"></div>
-<div class="form-group"><label class="form-label">Supervisor que aprueba</label><input type="text" class="form-input" id="rpSupervisor" placeholder="Nombre del supervisor"></div>
-</div>
-<div class="form-group"><label class="form-label">Próximo Servicio</label><input type="date" class="form-input" id="rpProximo"></div>
-
-<!-- Checklist dinámico -->
-<div id="checklistContainer"></div>
-
-<!-- Observaciones -->
-<div class="form-group">
-<label class="form-label">Observaciones Generales</label>
-<textarea class="form-textarea" id="rpObservaciones" rows="4"></textarea>
-</div>
-
-<!-- Evidencia Fotográfica -->
-<div class="section-title info">📷 Evidencia Fotográfica</div>
-<div class="image-grid" id="imageGrid">
-<button class="add-image-btn" onclick="captureImage()">📷+</button>
-</div>
-<input type="file" id="imageInput" accept="image/*" capture="environment" multiple style="display:none" onchange="handleImageCapture(event)">
-<p style="font-size:0.75em;opacity:0.7;margin-top:8px">💡 Puedes tomar varias fotos. Toca "+" para agregar más.</p>
-
-<!-- FIRMAS -->
-<div class="section-title info">✍️ Firmas</div>
-
-<!-- Firma del Técnico -->
-<div class="signature-section">
-<div class="signature-title">👷 Firma del Técnico (quien realiza)</div>
-<div class="signature-canvas-container">
-<canvas class="signature-canvas" id="signatureCanvas1"></canvas>
-</div>
-<div class="signature-actions">
-<button class="sig-clear" onclick="clearSignature(1)">🗑️ Limpiar</button>
-<button class="sig-save" onclick="saveSignature(1)">💾 Guardar</button>
-</div>
-</div>
-
-<!-- Firma del Supervisor -->
-<div class="signature-section" style="margin-top:15px">
-<div class="signature-title">👔 Firma del Supervisor (quien revisa y aprueba)</div>
-<div class="signature-canvas-container">
-<canvas class="signature-canvas" id="signatureCanvas2"></canvas>
-</div>
-<div class="signature-actions">
-<button class="sig-clear" onclick="clearSignature(2)">🗑️ Limpiar</button>
-<button class="sig-save" onclick="saveSignature(2)">💾 Guardar</button>
-</div>
-</div>
-
-<!-- Botones de acción -->
-<button class="btn btn-primary" onclick="previewReport()">👁️ Vista Previa</button>
-<button class="btn btn-email" onclick="generatePDF()" style="margin-top:8px;background:linear-gradient(135deg,#ea4335,#c5221f)">📄 Generar PDF</button>
-<button class="btn btn-secondary" onclick="sendReportEmail()" style="margin-top:8px">📧 Enviar por Correo</button>
-
-</div>
-
-<!-- Contenedor oculto para generar PDF -->
-<div id="pdfContainer" style="position:absolute;left:-9999px;top:0;background:#fff;padding:20px;width:800px"></div>
-
-<!-- Vista previa -->
-<div id="reportPreview" style="display:none"></div>
-
-</div></div>
-</div>
-</div>
-
 <!-- MÓDULO RECURSOS -->
 <div class="module" id="mod-recursos">
 <div class="card"><div class="card-header" onclick="toggleCard(this)"><div class="card-icon" style="background:linear-gradient(135deg,#eab308,#ca8a04)">⚡</div><div class="card-info"><div class="card-number">Módulo 5</div><div class="card-title">Consumo de Energía</div></div><div class="card-arrow">▼</div></div><div class="card-content"><div class="card-inner">
@@ -686,6 +594,24 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 </div>
 
 <script>
+// ============ LOGO SIY REAL (SVG en base64) ============
+const SIY_LOGO_SVG = `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 180">
+<path d="M55 15 C30 40, 10 75, 15 110 C20 130, 40 140, 55 130 C45 100, 40 60, 55 15Z" fill="#4a7c3f"/>
+<path d="M55 110 C70 95, 95 90, 115 100 C130 108, 135 120, 125 130 C105 125, 80 120, 55 110Z" fill="#4a7c3f"/>
+<path d="M55 20 C50 50, 48 80, 52 115" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M60 112 C75 108, 90 105, 110 103" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M175 30 L210 30 L210 45 L190 45 L190 55 L210 55 L210 85 L175 85 L175 70 L195 70 L195 65 L175 65 L175 40 L195 40 L195 35 L175 35 Z" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+<path d="M218 30 L248 30 L248 85 L218 85 Z" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+<path d="M255 30 L275 30 L285 55 L295 30 L315 30 L295 65 L295 85 L275 85 L275 65 Z" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+<line x1="165" y1="105" x2="325" y2="105" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
+<line x1="165" y1="120" x2="325" y2="120" stroke="#1a5fb4" stroke-width="7" stroke-linecap="round"/>
+<line x1="165" y1="135" x2="325" y2="135" stroke="#4a7c3f" stroke-width="7" stroke-linecap="round"/>
+<text x="345" y="55" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">SOLUCIONES</text>
+<text x="345" y="95" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">INTEGRALES</text>
+<text x="345" y="140" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">YERUKIM</text>
+</svg>`)}`;
+
+// ============ AUTH ============
 let currentUser=null;
 function getUsers(){try{return JSON.parse(localStorage.getItem('ptar_users'))||[]}catch(e){return[]}}
 function saveUsers(u){localStorage.setItem('ptar_users',JSON.stringify(u))}
@@ -702,6 +628,7 @@ function showRegErr(m){const e=document.getElementById('registerError');e.textCo
 function showMainApp(){document.getElementById('loginScreen').classList.add('hidden');document.getElementById('mainApp').classList.add('active');document.getElementById('currentUserName').textContent=currentUser.name;const rn={operador:'👷 Operador',supervisor:'👔 Supervisor',admin:'🛡️ Administrador'};document.getElementById('currentUserRole').textContent=rn[currentUser.role]||currentUser.role}
 function checkSession(){const s=getSession();if(!s)return false;const u=getUsers().find(x=>x.id===s.userId);if(!u)return false;currentUser=u;return true}
 
+// ============ DATA ============
 const processes=[
 {id:1,number:"Proceso 1",title:"BioAmp al Depósito 1",icon:"🦠",operations:["Automatizada"],maintenance:["Mantenimiento de BioAmp","Llenado de bacterias","Corrección error BioAmp","Limpieza de basura depósito 🛅"]},
 {id:2,number:"Proceso 2",title:"Depósito 1 - Separador - Depósito 2",icon:"⚙️",operations:["Transferencia depósito 1 → 2","Transferencia depósito 2 → proceso 3"],maintenance:["Limpieza trampa de sólidos","Limpieza lodo del separador","Limpieza lodo depósito 2"]},
@@ -748,6 +675,7 @@ function showModule(id,btn){document.querySelectorAll('.module').forEach(m=>m.cl
 function toggleCard(el){el.parentElement.classList.toggle('active')}
 function toggleCardById(id){document.getElementById(id).classList.toggle('active')}
 
+// ============ SHELLY ============
 function addShellyDevice(){const n=document.getElementById('shellyName').value.trim();const ip=document.getElementById('shellyIP').value.trim();const t=document.getElementById('shellyType').value;const r=parseInt(document.getElementById('shellyRelays').value)||0;const u=document.getElementById('shellyUser').value.trim();const p=document.getElementById('shellyPass').value;if(!n||!ip){showNotification('⚠️ Nombre e IP requeridos');return}if(!/^(\d{1,3}\.){3}\d{1,3}$/.test(ip)){showNotification('⚠️ IP inválida');return}const d={id:Date.now(),name:n,ip,type:t,relays:r,user:u,pass:p,createdAt:new Date().toISOString(),relaysState:[],energyData:null,sensorData:null};for(let i=0;i<r;i++)d.relaysState.push({id:i,name:`Relay ${i+1}`,state:false,power:0});if(t==='shellypro3em')d.relays=0;if(t==='shellywalldisplay'&&d.relays===0)d.relays=2;db.shelly.push(d);saveDB();showNotification('✅ Dispositivo agregado');renderShellyDevices();setTimeout(()=>refreshShellyDevice(d.id),500)}
 function renderShellyDevices(){const c=document.getElementById('shellyDevicesList');if(db.shelly.length===0){c.innerHTML='<div class="alert alert-info">ℹ️ Sin dispositivos.</div>';return}c.innerHTML=db.shelly.map(d=>{let h=`<div class="shelly-device online" id="shelly-dev-${d.id}"><div class="shelly-header"><div><div class="shelly-name">${d.name}</div><div class="shelly-ip">${d.ip} • ${d.type}</div></div><div class="shelly-status"><div class="shelly-status-dot" id="shelly-dot-${d.id}"></div><span id="shelly-status-text-${d.id}">Verificando...</span></div></div>`;if(d.type==='shellypro3em'&&d.energyData){h+=`<div class="section-title info">⚡ Medición Trifásica</div><div class="energy-phases">`;['L1','L2','L3'].forEach((ph,i)=>{const dt=d.energyData[i]||{power:0,voltage:0,current:0};h+=`<div class="energy-phase"><div class="energy-phase-label">${ph}</div><div class="energy-phase-value">${dt.power.toFixed(1)}</div><div class="energy-phase-unit">W</div><div style="font-size:.7em;opacity:.6;margin-top:4px">${dt.voltage.toFixed(0)}V | ${dt.current.toFixed(2)}A</div></div>`});h+=`</div><div class="energy-total"><div class="energy-total-label">Potencia Total</div><div class="energy-total-value">${d.energyData.reduce((s,p)=>s+(p.power||0),0).toFixed(1)} W</div></div>`}if(d.type==='shellywalldisplay'&&d.sensorData){h+=`<div class="section-title info">🌡️ Sensores</div><div class="sensor-grid">`;if(d.sensorData.temperature!==undefined)h+=`<div class="sensor-item"><div class="sensor-icon">🌡️</div><div class="sensor-value">${d.sensorData.temperature.toFixed(1)}°C</div><div class="sensor-label">Temp</div></div>`;if(d.sensorData.humidity!==undefined)h+=`<div class="sensor-item"><div class="sensor-icon">💧</div><div class="sensor-value">${d.sensorData.humidity.toFixed(1)}%</div><div class="sensor-label">Humedad</div></div>`;h+=`</div>`}if(d.relays>0){h+=`<div class="shelly-relays">`;d.relaysState.forEach((r,i)=>{h+=`<div class="shelly-relay ${r.state?'on':'off'}"><div class="shelly-relay-name">${r.name}</div><button class="shelly-toggle ${r.state?'on':'off'}" onclick="toggleShellyRelay(${d.id},${i})"></button>${r.power>0?`<div class="shelly-power">⚡ ${r.power.toFixed(1)}W</div>`:''}</div>`});h+=`</div>`}h+=`<div class="shelly-actions"><button class="shelly-btn-refresh" onclick="refreshShellyDevice(${d.id})">🔄</button><button class="shelly-btn-delete" onclick="deleteShellyDevice(${d.id})">🗑️</button></div></div>`;return h}).join('')}
 async function toggleShellyRelay(id,ri){const d=db.shelly.find(x=>x.id===id);if(!d)return;const r=d.relaysState[ri];const ns=!r.state;const dot=document.getElementById(`shelly-dot-${id}`);if(dot)dot.className='shelly-status-dot loading';try{let ok=false;const isPlus=d.type.includes('plus')||d.type.includes('pro')||d.type==='shellywalldisplay';if(isPlus){const h={'Content-Type':'application/json'};if(d.user)h['Authorization']='Basic '+btoa(d.user+':'+d.pass);const resp=await fetch(`http://${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'Switch.Set',params:{id:ri,turn:ns}})});if(resp.ok){const dt=await resp.json();ok=dt.result!==undefined}}else{const a=d.user?`${d.user}:${d.pass}@`:'';const resp=await fetch(`http://${a}${d.ip}/relay/${ri}?turn=${ns?'on':'off'}`);ok=resp.ok}if(ok){r.state=ns;saveDB();logShelly(d.name,r.name,ns?'ON':'OFF','✅')}else{logShelly(d.name,r.name,ns?'ON':'OFF','❌')}}catch(e){logShelly(d.name,r.name,ns?'ON':'OFF','❌')}renderShellyDevices()}
@@ -761,35 +689,21 @@ function logShelly(dev,rel,act,stat){const n=new Date();db.shellyLog.push({time:
 function renderShellyLog(){const c=document.getElementById('shellyLog');if(!c)return;if(db.shellyLog.length===0){c.innerHTML='<div class="alert alert-info">ℹ️ Sin comandos.</div>';return}c.innerHTML=db.shellyLog.slice(-10).reverse().map(l=>`<div class="log-entry"><div class="log-time">🕐 ${l.time} - ${l.date} | 👤 ${l.user}</div><div class="log-text"><strong>${l.device}</strong> → ${l.relay}: ${l.action} (${l.status})</div></div>`).join('')}
 function clearShellyLog(){if(!confirm('¿Limpiar?'))return;db.shellyLog=[];saveDB();renderShellyLog()}
 
+// ============ MONITOREO ============
 function registrarCaudal(){const e=parseFloat(document.getElementById('caudalEntrada').value);const s=parseFloat(document.getElementById('caudalSalida').value);const o=document.getElementById('caudalObs').value;if(isNaN(e)||isNaN(s)){showNotification('⚠️ Ingresa ambos');return}const n=new Date();db.caudales.push({time:n.toLocaleTimeString('es-MX'),date:n.toLocaleDateString('es-MX'),entrada:e,salida:s,obs:o,user:currentUser.name});saveDB();document.getElementById('caudalEntrada').value='';document.getElementById('caudalSalida').value='';document.getElementById('caudalObs').value='';showNotification('✅ Caudal registrado')}
 function registrarParametros(){const ph=parseFloat(document.getElementById('paramPH').value);const t=parseFloat(document.getElementById('paramTemp').value);const od=parseFloat(document.getElementById('paramOD').value);const c=parseFloat(document.getElementById('paramCond').value);const ss=parseFloat(document.getElementById('paramSS').value);const dbo=parseFloat(document.getElementById('paramDBO').value);const dqo=parseFloat(document.getElementById('paramDQO').value);if(isNaN(ph)){showNotification('⚠️ Ingresa pH');return}const n=new Date();db.parametros.push({time:n.toLocaleTimeString('es-MX'),date:n.toLocaleDateString('es-MX'),ph,temp:t,od,cond:c,ss,dbo,dqo,user:currentUser.name});saveDB();['paramPH','paramTemp','paramOD','paramCond','paramSS','paramDBO','paramDQO'].forEach(id=>document.getElementById(id).value='');showNotification('✅ Parámetros registrados');verificarAlertas()}
 function verificarAlertas(){const c=document.getElementById('alertasContainer');if(db.parametros.length===0){c.innerHTML='<div class="alert alert-info">ℹ️ Sin datos.</div>';return}const l=db.parametros[db.parametros.length-1];let a=[];if(l.ph<LIMITS.pH.min||l.ph>LIMITS.pH.max)a.push({t:'danger',m:`⚠️ pH fuera: ${l.ph}`});if(l.od&&l.od<LIMITS.OD.min)a.push({t:'warning',m:`⚠️ OD bajo: ${l.od}`});if(l.temp&&l.temp>LIMITS.Temp.max)a.push({t:'warning',m:`⚠️ Temp alta: ${l.temp}°C`});if(l.cond&&l.cond>LIMITS.Cond.max)a.push({t:'warning',m:`⚠️ Cond alta: ${l.cond}`});if(l.ss&&l.ss>LIMITS.SS.max)a.push({t:'danger',m:`🚨 SST: ${l.ss}`});if(l.dbo&&l.dbo>LIMITS.DBO.max)a.push({t:'danger',m:`🚨 DBO5: ${l.dbo}`});if(l.dqo&&l.dqo>LIMITS.DQO.max)a.push({t:'danger',m:`🚨 DQO: ${l.dqo}`});c.innerHTML=a.length===0?'<div class="alert alert-success">✅ Todo en norma.</div>':a.map(x=>`<div class="alert alert-${x.t}">${x.m}</div>`).join('')}
 
+// ============ CONTROL ============
 function actualizarEstadoUnidad(){const u=document.getElementById('unidadSelect').value;const e=document.getElementById('estadoSelect').value;db.unidades[u]=e;saveDB();const m={reactor:'estadoReactor',clar1:'estadoClar1',clar2:'estadoClar2',lodos:'estadoLodos'};const cl={ok:'color:#4ade80',warn:'color:#fbbf24',error:'color:#ef4444'};const sy={ok:'●',warn:'◐',error:'○'};const el=document.getElementById(m[u]);el.style.cssText='font-size:1.5em;font-weight:700;'+cl[e];el.textContent=sy[e];showNotification('✅ Actualizado')}
 function updateNivel(id,v){document.getElementById('nivelVal'+id).textContent=v+'%'}
 function guardarNiveles(){db.niveles={1:parseInt(document.getElementById('nivelTanque1').value),2:parseInt(document.getElementById('nivelTanque2').value),3:parseInt(document.getElementById('nivelTanque3').value),B:parseInt(document.getElementById('nivelTanqueB').value)};saveDB();showNotification('✅ Guardado')}
 
+// ============ MANTENIMIENTO ============
 function agendarMantenimiento(){const eq=document.getElementById('mantEquipo').value;const t=document.getElementById('mantTipo').value;const f=document.getElementById('mantFecha').value;const d=document.getElementById('mantDesc').value;if(!f){showNotification('⚠️ Fecha requerida');return}db.mantenimientos.push({eq,tipo:t,fecha:f,desc:d,status:'pendiente',user:currentUser.name});saveDB();renderMantenimientos();document.getElementById('mantDesc').value='';showNotification('📅 Agendado')}
 function renderMantenimientos(){const c=document.getElementById('mantenimientosList');if(!c)return;if(db.mantenimientos.length===0){c.innerHTML='<div class="alert alert-info">ℹ️ Sin mantenimientos.</div>';return}c.innerHTML=db.mantenimientos.slice(-5).reverse().map(m=>`<div style="background:rgba(255,255,255,.05);padding:12px;border-radius:10px;margin:8px 0;border-left:4px solid #fbbf24"><div style="font-size:.85em"><strong>${m.eq}</strong><br><small>${m.tipo} - ${m.fecha}</small><br><small>${m.desc}</small><br><small style="opacity:.7">👤 ${m.user}</small></div></div>`).join('')}
 function agregarInventario(){const n=document.getElementById('invNombre').value;const s=parseInt(document.getElementById('invStock').value);const m=parseInt(document.getElementById('invMin').value);const u=document.getElementById('invUbic').value;if(!n||isNaN(s)){showNotification('⚠️ Completa campos');return}db.inventario.push({nombre:n,stock:s,min:m,ubic:u});saveDB();renderInventario();showNotification('📦 Agregado')}
 function renderInventario(){const c=document.getElementById('inventarioList');if(!c)return;if(db.inventario.length===0){c.innerHTML='<div class="alert alert-info">ℹ️ Vacío.</div>';return}c.innerHTML=db.inventario.map(i=>`<div style="background:rgba(255,255,255,.05);padding:12px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center"><div style="font-size:.85em"><strong>${i.nombre}</strong><br><small>${i.ubic||'-'}</small></div><div style="font-size:.9em;font-weight:700;color:${i.stock<=i.min?'#ef4444':'#4ade80'}">${i.stock}${i.stock<=i.min?' ⚠️':''}</div></div>`).join('')}
-
-// ============ LOGO SIY REAL (SVG en base64) ============
-const SIY_LOGO_SVG = `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 180">
-<path d="M55 15 C30 40, 10 75, 15 110 C20 130, 40 140, 55 130 C45 100, 40 60, 55 15Z" fill="#4a7c3f"/>
-<path d="M55 110 C70 95, 95 90, 115 100 C130 108, 135 120, 125 130 C105 125, 80 120, 55 110Z" fill="#4a7c3f"/>
-<path d="M55 20 C50 50, 48 80, 52 115" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-<path d="M60 112 C75 108, 90 105, 110 103" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
-<path d="M175 30 L210 30 L210 45 L190 45 L190 55 L210 55 L210 85 L175 85 L175 70 L195 70 L195 65 L175 65 L175 40 L195 40 L195 35 L175 35 Z" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
-<path d="M218 30 L248 30 L248 85 L218 85 Z" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
-<path d="M255 30 L275 30 L285 55 L295 30 L315 30 L295 65 L295 85 L275 85 L275 65 Z" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
-<line x1="165" y1="105" x2="325" y2="105" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
-<line x1="165" y1="120" x2="325" y2="120" stroke="#1a5fb4" stroke-width="7" stroke-linecap="round"/>
-<line x1="165" y1="135" x2="325" y2="135" stroke="#4a7c3f" stroke-width="7" stroke-linecap="round"/>
-<text x="345" y="55" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">SOLUCIONES</text>
-<text x="345" y="95" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">INTEGRALES</text>
-<text x="345" y="140" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">YERUKIM</text>
-</svg>`)}`;
 
 // ============ REPORTES CON PDF PROFESIONAL ============
 let currentReportType='',reportImages=[],signatureData1=null,signatureData2=null,reportData=null;
@@ -861,7 +775,6 @@ p.querySelectorAll('.checklist-option').forEach(b=>b.classList.remove('ok','no',
 btn.classList.add(st);
 }
 
-// ============ IMÁGENES ============
 function captureImage(){document.getElementById('imageInput').click()}
 function handleImageCapture(e){
 const files=e.target.files;
@@ -890,7 +803,6 @@ g.appendChild(b);
 }
 function removeImage(i){reportImages.splice(i,1);renderImages()}
 
-// ============ FIRMAS (2 CANVAS) ============
 const canvas1=document.getElementById('signatureCanvas1');
 const canvas2=document.getElementById('signatureCanvas2');
 const ctx1=canvas1.getContext('2d');
@@ -930,7 +842,6 @@ if(num===1){signatureData1=canvas1.toDataURL();showNotification('✅ Firma del t
 else{signatureData2=canvas2.toDataURL();showNotification('✅ Firma del supervisor guardada')}
 }
 
-// ============ GENERAR PDF ============
 async function generatePDF(){
 if(!currentReportType){showNotification('⚠️ Selecciona tipo');return}
 if(!signatureData1||!signatureData2){showNotification('⚠️ Faltan las dos firmas');return}
@@ -1018,7 +929,6 @@ const title=reportTitles[currentReportType];
 let h=`
 <div style="font-family:Arial,sans-serif;padding:20px;color:#000;background:#fff">
 
-<!-- ENCABEZADO CON LOGO REAL SIY -->
 <table style="width:100%;border-collapse:collapse;margin-bottom:10px">
 <tr>
 <td style="width:65%;padding:10px;vertical-align:middle">
@@ -1033,12 +943,10 @@ let h=`
 </tr>
 </table>
 
-<!-- TÍTULO DEL REPORTE -->
 <div style="background:#1a7a5a;color:#fff;padding:10px;text-align:center;font-size:13px;font-weight:bold;margin-bottom:15px;border-radius:4px">
 ${title}
 </div>
 
-<!-- DATOS GENERALES -->
 <div style="border:1px solid #333;padding:10px;margin-bottom:15px">
 <div style="font-weight:bold;background:#1a7a5a;color:#fff;padding:5px;margin:-10px -10px 10px -10px">DATOS GENERALES</div>
 <table style="width:100%;font-size:11px">
@@ -1050,7 +958,6 @@ ${title}
 </table>
 </div>
 
-<!-- CHECKLIST -->
 <div style="border:1px solid #333;padding:10px;margin-bottom:15px">
 <div style="font-weight:bold;background:#1a7a5a;color:#fff;padding:5px;margin:-10px -10px 10px -10px">LISTA DE VERIFICACIÓN</div>
 <table style="width:100%;border-collapse:collapse;font-size:10px">
@@ -1125,7 +1032,6 @@ ${signatureData2?`<img src="${signatureData2}" style="max-height:80px;max-width:
 </table>
 </div>
 
-<!-- PIE DE PÁGINA -->
 <div style="margin-top:30px;padding-top:10px;border-top:2px solid #1a7a5a;display:flex;justify-content:space-between;align-items:center">
   <div style="font-size:9px;color:#666">
     <b>SIY Soluciones Integrales Yerukim</b><br>
@@ -1159,10 +1065,12 @@ window.location.href=`mailto:?subject=${encodeURIComponent(subject)}&body=${enco
 showNotification('📧 Abriendo correo...');
 }
 
+// ============ RECURSOS ============
 function registrarEnergia(){const a=parseFloat(document.getElementById('energiaAnt').value);const ac=parseFloat(document.getElementById('energiaAct').value);const p=document.getElementById('energiaPeriodo').value;const c=parseFloat(document.getElementById('energiaCosto').value)||0;if(isNaN(a)||isNaN(ac)){showNotification('⚠️ Ingresa lecturas');return}const con=ac-a;const tot=con*c;const n=new Date();db.energia.push({time:n.toLocaleTimeString('es-MX'),date:n.toLocaleDateString('es-MX'),ant:a,act:ac,consumo:con,periodo:p,costoUnit:c,total:tot});saveDB();document.getElementById('energiaResumen').innerHTML=`<div class="alert alert-success">✅ Consumo: ${con.toFixed(2)} kWh | Costo: $${tot.toFixed(2)}</div>`;showNotification('⚡ Registrado')}
 function agregarQuimico(){const n=document.getElementById('quimNombre').value;const s=parseFloat(document.getElementById('quimStock').value);const u=document.getElementById('quimUnidad').value;const m=parseFloat(document.getElementById('quimMin').value);if(!n||isNaN(s)){showNotification('⚠️ Completa campos');return}db.quimicos.push({nombre:n,stock:s,unid:u,min:m});saveDB();renderQuimicos();showNotification('🧪 Agregado')}
 function renderQuimicos(){const c=document.getElementById('quimicosList');if(!c)return;if(db.quimicos.length===0){c.innerHTML='<div class="alert alert-info">ℹ️ Vacío.</div>';return}c.innerHTML=db.quimicos.map(q=>`<div style="background:rgba(255,255,255,.05);padding:12px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center"><div style="font-size:.85em"><strong>${q.nombre}</strong><br><small>${q.unid} | Mín: ${q.min}</small></div><div style="font-size:.9em;font-weight:700;color:${q.stock<=q.min?'#ef4444':'#4ade80'}">${q.stock}${q.stock<=q.min?' ⚠️':''}</div></div>`).join('')}
 
+// ============ PROCESOS ============
 function renderProcesses(){const c=document.getElementById('processContainer');c.innerHTML='';processes.forEach(p=>{const card=document.createElement('div');card.className='card';card.id=`proc-${p.id}`;let h=`<div class="card-header" onclick="toggleCardById('proc-${p.id}')"><div class="card-icon">${p.icon}</div><div class="card-info"><div class="card-number">${p.number}</div><div class="card-title">${p.title}</div></div><div class="card-arrow">▼</div></div><div class="card-content"><div class="card-inner">`;if(p.operations.length>0){h+=`<div class="section-title op">⚡ Operación</div>`;p.operations.forEach((op,i)=>{h+=`<button class="process-item op" onclick="registerAction(${p.id},'Operación','${op.replace(/'/g,"\\'")}',this)"><span class="p-icon">▶️</span><span class="p-text">${op}</span><span class="p-time" id="time-${p.id}-op-${i}">--:--</span></button>`})}if(p.maintenance.length>0){h+=`<div class="section-title mant">🔧 Mantenimiento</div>`;p.maintenance.forEach((m,i)=>{h+=`<button class="process-item mant" onclick="registerAction(${p.id},'Mantenimiento','${m.replace(/'/g,"\\'")}',this)"><span class="p-icon">🔧</span><span class="p-text">${m}</span><span class="p-time" id="time-${p.id}-mant-${i}">--:--</span></button>`})}h+=`<button class="btn btn-whatsapp" onclick="sendProcessWhatsApp(${p.id})">📱 Enviar</button></div></div>`;card.innerHTML=h;c.appendChild(card)})}
 function renderInsumos(){const c=document.getElementById('insumosList');c.innerHTML='';document.getElementById('insumosTotal').textContent=insumos.length;insumos.forEach(i=>{const b=document.createElement('button');b.className='insumo-item';b.id=`insumo-${i.id}`;b.onclick=()=>toggleInsumo(i.id);let h=`<div class="insumo-checkbox" id="check-${i.id}"></div><div class="insumo-text">${i.text}`;if(i.note)h+=`<span class="insumo-note">${i.note}</span>`;h+=`</div>`;b.innerHTML=h;c.appendChild(b)})}
 function toggleInsumo(id){const b=document.getElementById(`insumo-${id}`);const c=document.getElementById(`check-${id}`);if(selectedInsumos.has(id)){selectedInsumos.delete(id);b.classList.remove('selected');c.textContent=''}else{selectedInsumos.add(id);b.classList.add('selected');c.textContent='✓'}document.getElementById('insumosCount').textContent=selectedInsumos.size}
