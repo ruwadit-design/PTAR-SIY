@@ -697,7 +697,31 @@ function renderMantenimientos(){const c=document.getElementById('mantenimientosL
 function agregarInventario(){const n=document.getElementById('invNombre').value;const s=parseInt(document.getElementById('invStock').value);const m=parseInt(document.getElementById('invMin').value);const u=document.getElementById('invUbic').value;if(!n||isNaN(s)){showNotification('⚠️ Completa campos');return}db.inventario.push({nombre:n,stock:s,min:m,ubic:u});saveDB();renderInventario();showNotification('📦 Agregado')}
 function renderInventario(){const c=document.getElementById('inventarioList');if(!c)return;if(db.inventario.length===0){c.innerHTML='<div class="alert alert-info">ℹ️ Vacío.</div>';return}c.innerHTML=db.inventario.map(i=>`<div style="background:rgba(255,255,255,.05);padding:12px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center"><div style="font-size:.85em"><strong>${i.nombre}</strong><br><small>${i.ubic||'-'}</small></div><div style="font-size:.9em;font-weight:700;color:${i.stock<=i.min?'#ef4444':'#4ade80'}">${i.stock}${i.stock<=i.min?' ⚠️':''}</div></div>`).join('')}
 
-// ============ REPORTES CON PDF PROFESIONAL ============
+// Logo SIY real en SVG (para PDFs)
+const SIY_LOGO_SVG = `data:image/svg+xml;base64,${btoa(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 180">
+  <!-- HOJAS VERDES -->
+  <path d="M55 15 C30 40, 10 75, 15 110 C20 130, 40 140, 55 130 C45 100, 40 60, 55 15Z" fill="#4a7c3f"/>
+  <path d="M55 110 C70 95, 95 90, 115 100 C130 108, 135 120, 125 130 C105 125, 80 120, 55 110Z" fill="#4a7c3f"/>
+  <path d="M55 20 C50 50, 48 80, 52 115" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M60 112 C75 108, 90 105, 110 103" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  
+  <!-- LETRAS SIY ESTILO BLOCK -->
+  <path d="M175 30 L210 30 L210 45 L190 45 L190 55 L210 55 L210 85 L175 85 L175 70 L195 70 L195 65 L175 65 L175 40 L195 40 L195 35 L175 35 Z" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M218 30 L248 30 L248 85 L218 85 Z" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M255 30 L275 30 L285 55 L295 30 L315 30 L295 65 L295 85 L275 85 L275 65 Z" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+  
+  <!-- TRES LÍNEAS -->
+  <line x1="165" y1="105" x2="325" y2="105" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
+  <line x1="165" y1="120" x2="325" y2="120" stroke="#1a5fb4" stroke-width="7" stroke-linecap="round"/>
+  <line x1="165" y1="135" x2="325" y2="135" stroke="#4a7c3f" stroke-width="7" stroke-linecap="round"/>
+  
+  <!-- TEXTO -->
+  <text x="345" y="55" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">SOLUCIONES</text>
+  <text x="345" y="95" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">INTEGRALES</text>
+  <text x="345" y="140" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">YERUKIM</text>
+</svg>
+`)}`;
 let currentReportType='',reportImages=[],signatureData1=null,signatureData2=null,reportData=null;
 
 const reportTitles={
@@ -929,13 +953,25 @@ function buildPDFHTML(data,checklist){
 const title=reportTitles[currentReportType];
 let h=`
 <div style="font-family:Arial,sans-serif;padding:20px;color:#000;background:#fff">
-<!-- ENCABEZADO -->
+<!-- ENCABEZADO CON LOGO REAL SIY -->
 <table style="width:100%;border-collapse:collapse;margin-bottom:20px">
 <tr>
-<td style="width:30%;border:2px solid #1a7a5a;padding:10px;text-align:center">
-<div style="font-size:24px;font-weight:bold;color:#1a7a5a">SIY</div>
-<div style="font-size:10px;color:#1a7a5a">SOLUCIONES INTEGRALES<br>YERUKIM</div>
+<td style="width:65%;padding:10px;vertical-align:middle">
+  <img src="${SIY_LOGO_SVG}" style="width:100%;max-width:450px;height:auto" />
 </td>
+<td style="width:35%;padding:10px;text-align:right;vertical-align:middle;border-left:3px solid #1a7a5a">
+  <div style="font-size:11px;font-weight:bold;color:#1a7a5a">SISTEMA DE GESTIÓN</div>
+  <div style="font-size:11px;font-weight:bold;color:#1a7a5a">DE MANTENIMIENTO</div>
+  <div style="font-size:10px;color:#666;margin-top:8px">PTAR - Aguas Residuales</div>
+  <div style="font-size:10px;color:#666">SIY Soluciones Integrales Yerukim</div>
+</td>
+</tr>
+</table>
+
+<!-- TÍTULO DEL REPORTE -->
+<div style="background:#1a7a5a;color:#fff;padding:10px;text-align:center;font-size:14px;font-weight:bold;margin-bottom:15px;border-radius:4px">
+${title}
+</div>
 <td style="width:70%;border:2px solid #1a7a5a;padding:10px">
 <div style="font-size:14px;font-weight:bold;color:#1a7a5a;text-align:center">${title}</div>
 <div style="font-size:10px;text-align:center;margin-top:5px">Sistema de Gestión de Mantenimiento</div>
@@ -1034,10 +1070,15 @@ ${signatureData2?`<img src="${signatureData2}" style="max-height:80px;max-width:
 </div>
 
 <!-- PIE DE PÁGINA -->
-<div style="margin-top:30px;padding-top:10px;border-top:2px solid #1a7a5a;text-align:center;font-size:9px;color:#666">
-SIY Soluciones Integrales Yerukim | PTAR - Sistema de Gestión de Mantenimiento<br>
-Reporte generado el ${new Date().toLocaleString('es-MX')} | Usuario: ${currentUser?currentUser.name:'Sistema'}
-</div>
+<div style="margin-top:30px;padding-top:10px;border-top:2px solid #1a7a5a;display:flex;justify-content:space-between;align-items:center">
+  <div style="font-size:9px;color:#666">
+    <b>SIY Soluciones Integrales Yerukim</b><br>
+    PTAR - Sistema de Gestión de Mantenimiento
+  </div>
+  <div style="font-size:9px;color:#666;text-align:right">
+    Generado: ${new Date().toLocaleString('es-MX')}<br>
+    Usuario: ${currentUser?currentUser.name:'Sistema'}
+  </div>
 </div>`;
 
 return h;
