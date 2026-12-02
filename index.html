@@ -972,12 +972,12 @@ let h=`
 <table style="width:100%;border-collapse:collapse;margin-bottom:10px">
 <tr>
 <td style="width:65%;padding:10px;vertical-align:middle">
-  <img src="${SIY_LOGO_SVG}" style="width:100%;max-width:450px;height:auto" />
+  <img src="${SIY_LOGO_PNG}" style="width:100%;max-width:450px;height:auto;display:block" />
 </td>
 <td style="width:35%;padding:10px;text-align:right;vertical-align:middle;border-left:3px solid #1a7a5a">
-  <div style="font-size:11px;font-weight:bold;color:#1a7a5a">SISTEMA DE GESTIÓN</div>
-  <div style="font-size:11px;font-weight:bold;color:#1a7a5a">DE MANTENIMIENTO</div>
-  <div style="font-size:10px;color:#666;margin-top:8px">PTAR - Aguas Residuales</div>
+  <div style="font-size:12px;font-weight:bold;color:#1a7a5a">SISTEMA DE GESTIÓN</div>
+  <div style="font-size:12px;font-weight:bold;color:#1a7a5a">DE MANTENIMIENTO</div>
+  <div style="font-size:10px;color:#666;margin-top:10px">PTAR - Aguas Residuales</div>
   <div style="font-size:10px;color:#666">SIY Soluciones Integrales Yerukim</div>
 </td>
 </tr>
@@ -1128,6 +1128,7 @@ function confirmWhatsApp(){const n=document.getElementById('whatsappNumber').val
 function closeModal(){document.getElementById('whatsappModal').classList.remove('active')}
 function showNotification(t){const n=document.getElementById('notification');n.textContent=t;n.classList.add('show');setTimeout(()=>n.classList.remove('show'),2500)}
 
+preloadLogo();
 loadDB();
 if(checkSession())showMainApp();
 renderProcesses();
