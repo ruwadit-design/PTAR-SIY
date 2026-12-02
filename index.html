@@ -440,6 +440,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 </div>
 
 <!-- MÓDULO REPORTES - VERSIÓN PDF PROFESIONAL -->
+<!-- MÓDULO REPORTES - VERSIÓN PDF PROFESIONAL CON LOGO SIY -->
 <div class="module" id="mod-reportes">
 <div class="card">
 <div class="card-header" onclick="toggleCard(this)">
@@ -449,7 +450,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 </div>
 <div class="card-content"><div class="card-inner">
 
-<!-- Selector de tipo de reporte -->
 <div class="section-title info">📝 Selecciona el tipo de reporte</div>
 <div class="report-type-selector">
 <button class="report-type-btn" onclick="selectReportType('bomba',this)">
@@ -467,6 +467,83 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 <div class="rt-title">SIY-MAN-FO-003</div>
 <div class="rt-desc">Mantto Prev. Filtros de Arena</div>
 </button>
+</div>
+
+<div id="reportForm" style="display:none">
+
+<div class="section-title info">📋 Datos Generales</div>
+<div class="form-row">
+<div class="form-group"><label class="form-label">No. de Reporte</label><input type="text" class="form-input" id="rpNumero" placeholder="Ej: 2026-001"></div>
+<div class="form-group"><label class="form-label">Fecha</label><input type="date" class="form-input" id="rpFecha"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label class="form-label">Área / Ubicación</label><input type="text" class="form-input" id="rpArea" placeholder="Ej: PTAR Principal"></div>
+<div class="form-group"><label class="form-label">Equipo / TAG</label><input type="text" class="form-input" id="rpEquipo" placeholder="Ej: Bomba-01"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label class="form-label">Marca / Modelo</label><input type="text" class="form-input" id="rpMarca"></div>
+<div class="form-group"><label class="form-label">No. Serie</label><input type="text" class="form-input" id="rpSerie"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label class="form-label">No. Económico</label><input type="text" class="form-input" id="rpEconomico"></div>
+<div class="form-group"><label class="form-label">Tipo de Mantenimiento</label><select class="form-select" id="rpTipo"><option>Preventivo</option><option>Correctivo</option><option>Predictivo</option><option>Inspección</option></select></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label class="form-label">Técnico que realiza</label><input type="text" class="form-input" id="rpTecnico" placeholder="Nombre del técnico"></div>
+<div class="form-group"><label class="form-label">Supervisor que aprueba</label><input type="text" class="form-input" id="rpSupervisor" placeholder="Nombre del supervisor"></div>
+</div>
+<div class="form-group"><label class="form-label">Próximo Servicio</label><input type="date" class="form-input" id="rpProximo"></div>
+
+<div id="checklistContainer"></div>
+
+<div class="form-group">
+<label class="form-label">Observaciones Generales</label>
+<textarea class="form-textarea" id="rpObservaciones" rows="4"></textarea>
+</div>
+
+<div class="section-title info">📷 Evidencia Fotográfica</div>
+<div class="image-grid" id="imageGrid">
+<button class="add-image-btn" onclick="captureImage()">📷+</button>
+</div>
+<input type="file" id="imageInput" accept="image/*" capture="environment" multiple style="display:none" onchange="handleImageCapture(event)">
+<p style="font-size:0.75em;opacity:0.7;margin-top:8px">💡 Puedes tomar varias fotos. Toca "+" para agregar más.</p>
+
+<div class="section-title info">✍️ Firmas</div>
+
+<div class="signature-section">
+<div class="signature-title">👷 Firma del Técnico (quien realiza)</div>
+<div class="signature-canvas-container">
+<canvas class="signature-canvas" id="signatureCanvas1"></canvas>
+</div>
+<div class="signature-actions">
+<button class="sig-clear" onclick="clearSignature(1)">🗑️ Limpiar</button>
+<button class="sig-save" onclick="saveSignature(1)">💾 Guardar</button>
+</div>
+</div>
+
+<div class="signature-section" style="margin-top:15px">
+<div class="signature-title">👔 Firma del Supervisor (quien revisa y aprueba)</div>
+<div class="signature-canvas-container">
+<canvas class="signature-canvas" id="signatureCanvas2"></canvas>
+</div>
+<div class="signature-actions">
+<button class="sig-clear" onclick="clearSignature(2)">🗑️ Limpiar</button>
+<button class="sig-save" onclick="saveSignature(2)">💾 Guardar</button>
+</div>
+</div>
+
+<button class="btn btn-primary" onclick="previewReport()">👁️ Vista Previa</button>
+<button class="btn btn-email" onclick="generatePDF()" style="margin-top:8px;background:linear-gradient(135deg,#ea4335,#c5221f)">📄 Generar PDF</button>
+<button class="btn btn-secondary" onclick="sendReportEmail()" style="margin-top:8px">📧 Enviar por Correo</button>
+
+</div>
+
+<div id="pdfContainer" style="position:absolute;left:-9999px;top:0;background:#fff;padding:20px;width:800px"></div>
+
+<div id="reportPreview" style="display:none"></div>
+
+</div></div>
+</div>
 </div>
 
 <!-- Formulario del reporte -->
@@ -697,31 +774,24 @@ function renderMantenimientos(){const c=document.getElementById('mantenimientosL
 function agregarInventario(){const n=document.getElementById('invNombre').value;const s=parseInt(document.getElementById('invStock').value);const m=parseInt(document.getElementById('invMin').value);const u=document.getElementById('invUbic').value;if(!n||isNaN(s)){showNotification('⚠️ Completa campos');return}db.inventario.push({nombre:n,stock:s,min:m,ubic:u});saveDB();renderInventario();showNotification('📦 Agregado')}
 function renderInventario(){const c=document.getElementById('inventarioList');if(!c)return;if(db.inventario.length===0){c.innerHTML='<div class="alert alert-info">ℹ️ Vacío.</div>';return}c.innerHTML=db.inventario.map(i=>`<div style="background:rgba(255,255,255,.05);padding:12px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center"><div style="font-size:.85em"><strong>${i.nombre}</strong><br><small>${i.ubic||'-'}</small></div><div style="font-size:.9em;font-weight:700;color:${i.stock<=i.min?'#ef4444':'#4ade80'}">${i.stock}${i.stock<=i.min?' ⚠️':''}</div></div>`).join('')}
 
-// Logo SIY real en SVG (para PDFs)
-const SIY_LOGO_SVG = `data:image/svg+xml;base64,${btoa(`
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 180">
-  <!-- HOJAS VERDES -->
-  <path d="M55 15 C30 40, 10 75, 15 110 C20 130, 40 140, 55 130 C45 100, 40 60, 55 15Z" fill="#4a7c3f"/>
-  <path d="M55 110 C70 95, 95 90, 115 100 C130 108, 135 120, 125 130 C105 125, 80 120, 55 110Z" fill="#4a7c3f"/>
-  <path d="M55 20 C50 50, 48 80, 52 115" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-  <path d="M60 112 C75 108, 90 105, 110 103" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
-  
-  <!-- LETRAS SIY ESTILO BLOCK -->
-  <path d="M175 30 L210 30 L210 45 L190 45 L190 55 L210 55 L210 85 L175 85 L175 70 L195 70 L195 65 L175 65 L175 40 L195 40 L195 35 L175 35 Z" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M218 30 L248 30 L248 85 L218 85 Z" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M255 30 L275 30 L285 55 L295 30 L315 30 L295 65 L295 85 L275 85 L275 65 Z" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
-  
-  <!-- TRES LÍNEAS -->
-  <line x1="165" y1="105" x2="325" y2="105" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
-  <line x1="165" y1="120" x2="325" y2="120" stroke="#1a5fb4" stroke-width="7" stroke-linecap="round"/>
-  <line x1="165" y1="135" x2="325" y2="135" stroke="#4a7c3f" stroke-width="7" stroke-linecap="round"/>
-  
-  <!-- TEXTO -->
-  <text x="345" y="55" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">SOLUCIONES</text>
-  <text x="345" y="95" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">INTEGRALES</text>
-  <text x="345" y="140" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">YERUKIM</text>
-</svg>
-`)}`;
+// ============ LOGO SIY REAL (SVG en base64) ============
+const SIY_LOGO_SVG = `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 180">
+<path d="M55 15 C30 40, 10 75, 15 110 C20 130, 40 140, 55 130 C45 100, 40 60, 55 15Z" fill="#4a7c3f"/>
+<path d="M55 110 C70 95, 95 90, 115 100 C130 108, 135 120, 125 130 C105 125, 80 120, 55 110Z" fill="#4a7c3f"/>
+<path d="M55 20 C50 50, 48 80, 52 115" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M60 112 C75 108, 90 105, 110 103" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M175 30 L210 30 L210 45 L190 45 L190 55 L210 55 L210 85 L175 85 L175 70 L195 70 L195 65 L175 65 L175 40 L195 40 L195 35 L175 35 Z" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+<path d="M218 30 L248 30 L248 85 L218 85 Z" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+<path d="M255 30 L275 30 L285 55 L295 30 L315 30 L295 65 L295 85 L275 85 L275 65 Z" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+<line x1="165" y1="105" x2="325" y2="105" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
+<line x1="165" y1="120" x2="325" y2="120" stroke="#1a5fb4" stroke-width="7" stroke-linecap="round"/>
+<line x1="165" y1="135" x2="325" y2="135" stroke="#4a7c3f" stroke-width="7" stroke-linecap="round"/>
+<text x="345" y="55" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">SOLUCIONES</text>
+<text x="345" y="95" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">INTEGRALES</text>
+<text x="345" y="140" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">YERUKIM</text>
+</svg>`)}`;
+
+// ============ REPORTES CON PDF PROFESIONAL ============
 let currentReportType='',reportImages=[],signatureData1=null,signatureData2=null,reportData=null;
 
 const reportTitles={
@@ -865,7 +935,6 @@ async function generatePDF(){
 if(!currentReportType){showNotification('⚠️ Selecciona tipo');return}
 if(!signatureData1||!signatureData2){showNotification('⚠️ Faltan las dos firmas');return}
 
-// Recopilar datos
 const data={
 numero:document.getElementById('rpNumero').value||'S/N',
 fecha:document.getElementById('rpFecha').value,
@@ -883,7 +952,6 @@ observaciones:document.getElementById('rpObservaciones').value
 
 if(!data.fecha||!data.equipo){showNotification('⚠️ Completa fecha y equipo');return}
 
-// Recopilar checklist
 const checklist=[];
 document.querySelectorAll('.checklist-section').forEach(s=>{
 const title=s.querySelector('.checklist-title').textContent;
@@ -899,19 +967,15 @@ items.push({text,status});
 checklist.push({title,items});
 });
 
-// Mostrar "Generando..."
 showNotification('📄 Generando PDF...');
 
-// Construir HTML del PDF
 const html=buildPDFHTML(data,checklist);
 const container=document.getElementById('pdfContainer');
 container.innerHTML=html;
 container.style.display='block';
 
-// Esperar a que las imágenes carguen
-await new Promise(r=>setTimeout(r,500));
+await new Promise(r=>setTimeout(r,800));
 
-// Generar PDF con html2canvas + jsPDF
 try{
 const {jsPDF}=window.jspdf;
 const pdf=new jsPDF('p','mm','letter');
@@ -953,8 +1017,9 @@ function buildPDFHTML(data,checklist){
 const title=reportTitles[currentReportType];
 let h=`
 <div style="font-family:Arial,sans-serif;padding:20px;color:#000;background:#fff">
+
 <!-- ENCABEZADO CON LOGO REAL SIY -->
-<table style="width:100%;border-collapse:collapse;margin-bottom:20px">
+<table style="width:100%;border-collapse:collapse;margin-bottom:10px">
 <tr>
 <td style="width:65%;padding:10px;vertical-align:middle">
   <img src="${SIY_LOGO_SVG}" style="width:100%;max-width:450px;height:auto" />
@@ -969,15 +1034,9 @@ let h=`
 </table>
 
 <!-- TÍTULO DEL REPORTE -->
-<div style="background:#1a7a5a;color:#fff;padding:10px;text-align:center;font-size:14px;font-weight:bold;margin-bottom:15px;border-radius:4px">
+<div style="background:#1a7a5a;color:#fff;padding:10px;text-align:center;font-size:13px;font-weight:bold;margin-bottom:15px;border-radius:4px">
 ${title}
 </div>
-<td style="width:70%;border:2px solid #1a7a5a;padding:10px">
-<div style="font-size:14px;font-weight:bold;color:#1a7a5a;text-align:center">${title}</div>
-<div style="font-size:10px;text-align:center;margin-top:5px">Sistema de Gestión de Mantenimiento</div>
-</td>
-</tr>
-</table>
 
 <!-- DATOS GENERALES -->
 <div style="border:1px solid #333;padding:10px;margin-bottom:15px">
@@ -1024,7 +1083,6 @@ h+=`<tr>
 
 h+=`</tbody></table></div>`;
 
-// Observaciones
 if(data.observaciones){
 h+=`<div style="border:1px solid #333;padding:10px;margin-bottom:15px">
 <div style="font-weight:bold;background:#1a7a5a;color:#fff;padding:5px;margin:-10px -10px 10px -10px">OBSERVACIONES</div>
@@ -1032,7 +1090,6 @@ h+=`<div style="border:1px solid #333;padding:10px;margin-bottom:15px">
 </div>`;
 }
 
-// Fotos
 if(reportImages.length>0){
 h+=`<div style="border:1px solid #333;padding:10px;margin-bottom:15px">
 <div style="font-weight:bold;background:#1a7a5a;color:#fff;padding:5px;margin:-10px -10px 10px -10px">EVIDENCIA FOTOGRÁFICA (${reportImages.length} fotos)</div>
@@ -1043,7 +1100,6 @@ h+=`<div style="border:1px solid #ccc;padding:5px"><img src="${img}" style="widt
 h+=`</div></div>`;
 }
 
-// FIRMAS
 h+=`<div style="margin-top:30px">
 <table style="width:100%;border-collapse:collapse">
 <tr>
@@ -1079,6 +1135,7 @@ ${signatureData2?`<img src="${signatureData2}" style="max-height:80px;max-width:
     Generado: ${new Date().toLocaleString('es-MX')}<br>
     Usuario: ${currentUser?currentUser.name:'Sistema'}
   </div>
+</div>
 </div>`;
 
 return h;
