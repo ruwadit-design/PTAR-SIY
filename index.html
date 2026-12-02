@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -437,29 +439,122 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 </div></div></div>
 </div>
 
-<!-- MÓDULO REPORTES -->
+<!-- MÓDULO REPORTES - VERSIÓN PDF PROFESIONAL -->
 <div class="module" id="mod-reportes">
-<div class="card"><div class="card-header" onclick="toggleCard(this)"><div class="card-icon" style="background:linear-gradient(135deg,#10b981,#059669)">📋</div><div class="card-info"><div class="card-number">Módulo 4</div><div class="card-title">Reportes de Mantenimiento Equipos</div></div><div class="card-arrow">▼</div></div><div class="card-content"><div class="card-inner">
+<div class="card">
+<div class="card-header" onclick="toggleCard(this)">
+<div class="card-icon" style="background:linear-gradient(135deg,#10b981,#059669)">📋</div>
+<div class="card-info"><div class="card-number">Módulo 4</div><div class="card-title">Reportes de Mantenimiento</div></div>
+<div class="card-arrow">▼</div>
+</div>
+<div class="card-content"><div class="card-inner">
+
+<!-- Selector de tipo de reporte -->
+<div class="section-title info">📝 Selecciona el tipo de reporte</div>
 <div class="report-type-selector">
-<button class="report-type-btn" onclick="selectReportType('bomba',this)"><div class="rt-icon">🔧</div><div class="rt-title">Mantto Preventivo Bombas</div><div class="rt-desc">SIY-MAN-FO-001 | Bombas sumergibles</div></button>
-<button class="report-type-btn" onclick="selectReportType('bioamp',this)"><div class="rt-icon">🦠</div><div class="rt-title">Mantto Equipos BioAmp</div><div class="rt-desc">SIY-MAN-FO-002 | Reactor biológico</div></button>
-<button class="report-type-btn" onclick="selectReportType('filtro',this)"><div class="rt-icon">🔬</div><div class="rt-title">Inspección Filtro de Arena</div><div class="rt-desc">REPORTE FILTROS ARENA | PANDA</div></button>
+<button class="report-type-btn" onclick="selectReportType('bomba',this)">
+<div class="rt-icon">🔧</div>
+<div class="rt-title">SIY-MAN-FO-001</div>
+<div class="rt-desc">Mantto Preventivo a Bombas</div>
+</button>
+<button class="report-type-btn" onclick="selectReportType('bioamp',this)">
+<div class="rt-icon">🦠</div>
+<div class="rt-title">SIY-MAN-FO-002</div>
+<div class="rt-desc">Mantto a Equipos BioAmp</div>
+</button>
+<button class="report-type-btn" onclick="selectReportType('filtro',this)">
+<div class="rt-icon">🔬</div>
+<div class="rt-title">SIY-MAN-FO-003</div>
+<div class="rt-desc">Mantto Prev. Filtros de Arena</div>
+</button>
 </div>
+
+<!-- Formulario del reporte -->
 <div id="reportForm" style="display:none">
-<div class="section-title info">📋 Información del equipo</div>
-<div class="form-row"><div class="form-group"><label class="form-label">Área</label><input type="text" class="form-input" id="rpArea"></div><div class="form-group"><label class="form-label">Equipo/TAG</label><input type="text" class="form-input" id="rpEquipo"></div></div>
-<div class="form-row"><div class="form-group"><label class="form-label">Marca/Modelo</label><input type="text" class="form-input" id="rpMarca"></div><div class="form-group"><label class="form-label">No. Serie</label><input type="text" class="form-input" id="rpSerie"></div></div>
-<div class="form-row"><div class="form-group"><label class="form-label">No. Económico</label><input type="text" class="form-input" id="rpEconomico"></div><div class="form-group"><label class="form-label">Fecha</label><input type="date" class="form-input" id="rpFecha"></div></div>
-<div class="form-row"><div class="form-group"><label class="form-label">Tipo</label><select class="form-select" id="rpTipo"><option>Preventivo</option><option>Correctivo</option><option>Predictivo</option><option>Inspección</option></select></div><div class="form-group"><label class="form-label">Próximo Servicio</label><input type="date" class="form-input" id="rpProximo"></div></div>
-<div id="checklistContainer"></div>
-<div class="form-group"><label class="form-label">Observaciones</label><textarea class="form-textarea" id="rpObservaciones"></textarea></div>
-<div class="image-capture"><div class="image-capture-title">📷 Evidencia Fotográfica</div><div class="image-grid" id="imageGrid"><button class="add-image-btn" onclick="captureImage()">+</button></div><input type="file" id="imageInput" accept="image/*" capture="environment" style="display:none" onchange="handleImageCapture(event)"></div>
-<div class="signature-section"><div class="signature-title">✍️ Firma del Técnico</div><div class="signature-canvas-container"><canvas class="signature-canvas" id="signatureCanvas"></canvas></div><div class="signature-actions"><button class="sig-clear" onclick="clearSignature()">🗑️ Limpiar</button><button class="sig-save" onclick="saveSignature()">💾 Guardar</button></div></div>
-<button class="btn btn-primary" onclick="generateReport()">📄 Generar Reporte</button>
-<button class="btn btn-email" onclick="sendReportEmail()" style="margin-top:8px">📧 Enviar por Correo</button>
+
+<!-- Datos generales -->
+<div class="section-title info">📋 Datos Generales</div>
+<div class="form-row">
+<div class="form-group"><label class="form-label">No. de Reporte</label><input type="text" class="form-input" id="rpNumero" placeholder="Ej: 2026-001"></div>
+<div class="form-group"><label class="form-label">Fecha</label><input type="date" class="form-input" id="rpFecha"></div>
 </div>
+<div class="form-row">
+<div class="form-group"><label class="form-label">Área / Ubicación</label><input type="text" class="form-input" id="rpArea" placeholder="Ej: PTAR Principal"></div>
+<div class="form-group"><label class="form-label">Equipo / TAG</label><input type="text" class="form-input" id="rpEquipo" placeholder="Ej: Bomba-01"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label class="form-label">Marca / Modelo</label><input type="text" class="form-input" id="rpMarca"></div>
+<div class="form-group"><label class="form-label">No. Serie</label><input type="text" class="form-input" id="rpSerie"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label class="form-label">No. Económico</label><input type="text" class="form-input" id="rpEconomico"></div>
+<div class="form-group"><label class="form-label">Tipo de Mantenimiento</label><select class="form-select" id="rpTipo"><option>Preventivo</option><option>Correctivo</option><option>Predictivo</option><option>Inspección</option></select></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label class="form-label">Técnico que realiza</label><input type="text" class="form-input" id="rpTecnico" placeholder="Nombre del técnico"></div>
+<div class="form-group"><label class="form-label">Supervisor que aprueba</label><input type="text" class="form-input" id="rpSupervisor" placeholder="Nombre del supervisor"></div>
+</div>
+<div class="form-group"><label class="form-label">Próximo Servicio</label><input type="date" class="form-input" id="rpProximo"></div>
+
+<!-- Checklist dinámico -->
+<div id="checklistContainer"></div>
+
+<!-- Observaciones -->
+<div class="form-group">
+<label class="form-label">Observaciones Generales</label>
+<textarea class="form-textarea" id="rpObservaciones" rows="4"></textarea>
+</div>
+
+<!-- Evidencia Fotográfica -->
+<div class="section-title info">📷 Evidencia Fotográfica</div>
+<div class="image-grid" id="imageGrid">
+<button class="add-image-btn" onclick="captureImage()">📷+</button>
+</div>
+<input type="file" id="imageInput" accept="image/*" capture="environment" multiple style="display:none" onchange="handleImageCapture(event)">
+<p style="font-size:0.75em;opacity:0.7;margin-top:8px">💡 Puedes tomar varias fotos. Toca "+" para agregar más.</p>
+
+<!-- FIRMAS -->
+<div class="section-title info">✍️ Firmas</div>
+
+<!-- Firma del Técnico -->
+<div class="signature-section">
+<div class="signature-title">👷 Firma del Técnico (quien realiza)</div>
+<div class="signature-canvas-container">
+<canvas class="signature-canvas" id="signatureCanvas1"></canvas>
+</div>
+<div class="signature-actions">
+<button class="sig-clear" onclick="clearSignature(1)">🗑️ Limpiar</button>
+<button class="sig-save" onclick="saveSignature(1)">💾 Guardar</button>
+</div>
+</div>
+
+<!-- Firma del Supervisor -->
+<div class="signature-section" style="margin-top:15px">
+<div class="signature-title">👔 Firma del Supervisor (quien revisa y aprueba)</div>
+<div class="signature-canvas-container">
+<canvas class="signature-canvas" id="signatureCanvas2"></canvas>
+</div>
+<div class="signature-actions">
+<button class="sig-clear" onclick="clearSignature(2)">🗑️ Limpiar</button>
+<button class="sig-save" onclick="saveSignature(2)">💾 Guardar</button>
+</div>
+</div>
+
+<!-- Botones de acción -->
+<button class="btn btn-primary" onclick="previewReport()">👁️ Vista Previa</button>
+<button class="btn btn-email" onclick="generatePDF()" style="margin-top:8px;background:linear-gradient(135deg,#ea4335,#c5221f)">📄 Generar PDF</button>
+<button class="btn btn-secondary" onclick="sendReportEmail()" style="margin-top:8px">📧 Enviar por Correo</button>
+
+</div>
+
+<!-- Contenedor oculto para generar PDF -->
+<div id="pdfContainer" style="position:absolute;left:-9999px;top:0;background:#fff;padding:20px;width:800px"></div>
+
+<!-- Vista previa -->
 <div id="reportPreview" style="display:none"></div>
-</div></div></div>
+
+</div></div>
+</div>
 </div>
 
 <!-- MÓDULO RECURSOS -->
@@ -602,53 +697,369 @@ function renderMantenimientos(){const c=document.getElementById('mantenimientosL
 function agregarInventario(){const n=document.getElementById('invNombre').value;const s=parseInt(document.getElementById('invStock').value);const m=parseInt(document.getElementById('invMin').value);const u=document.getElementById('invUbic').value;if(!n||isNaN(s)){showNotification('⚠️ Completa campos');return}db.inventario.push({nombre:n,stock:s,min:m,ubic:u});saveDB();renderInventario();showNotification('📦 Agregado')}
 function renderInventario(){const c=document.getElementById('inventarioList');if(!c)return;if(db.inventario.length===0){c.innerHTML='<div class="alert alert-info">ℹ️ Vacío.</div>';return}c.innerHTML=db.inventario.map(i=>`<div style="background:rgba(255,255,255,.05);padding:12px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center"><div style="font-size:.85em"><strong>${i.nombre}</strong><br><small>${i.ubic||'-'}</small></div><div style="font-size:.9em;font-weight:700;color:${i.stock<=i.min?'#ef4444':'#4ade80'}">${i.stock}${i.stock<=i.min?' ⚠️':''}</div></div>`).join('')}
 
-let currentReportType='',reportImages=[],signatureData=null,reportData=null;
+// ============ REPORTES CON PDF PROFESIONAL ============
+let currentReportType='',reportImages=[],signatureData1=null,signatureData2=null,reportData=null;
+
+const reportTitles={
+bomba:'SIY-MAN-FO-001 | REPORTE DE MANTENIMIENTO PREVENTIVO A BOMBAS',
+bioamp:'SIY-MAN-FO-002 | REPORTE DE MANTENIMIENTO A EQUIPOS BIOAMP',
+filtro:'SIY-MAN-FO-003 | REPORTE DE MANTENIMIENTO PREVENTIVO FILTROS DE ARENA'
+};
+
 const checklists={
 bomba:[
-{title:'1. Verificación de niveles de líquidos y fugas',items:['Aceite dieléctrico']},
-{title:'2. Cambio de líquidos',items:['Aceite dieléctrico']},
-{title:'3. Verificación externa',items:['Soporte superior','Cable del electronivel','Cable de alimentación','Clavija o conector','Adaptador de salida de agua','Impulsor']},
-{title:'4. Cambio de aceite o partes internas',items:['Aceite dieléctrico','Capacitor','Sellos']},
-{title:'5. Mantenimiento y verificación de tapones de drenado',items:[]},
-{title:'6. Mantenimiento y verificación de voltaje de trabajo',items:[]},
-{title:'7. Verificación de condiciones del eje',items:[]},
-{title:'8. Verificación de la rejilla de entrada',items:[]},
-{title:'9. Verificación del cable sumergible',items:[]},
-{title:'10. Verificación del acoplamiento',items:[]},
-{title:'11. Válvula de retención',items:[]},
-{title:'12. Revisión de la carcasa',items:[]}
+{title:'1. VERIFICACIÓN DE NIVELES DE LÍQUIDOS Y FUGAS',items:['Aceite dieléctrico']},
+{title:'2. CAMBIO DE LÍQUIDOS',items:['Aceite dieléctrico']},
+{title:'3. VERIFICACIÓN EXTERNA',items:['Soporte superior','Cable del electronivel','Cable de alimentación','Clavija o conector','Adaptador de salida de agua','Impulsor']},
+{title:'4. CAMBIO DE ACEITE O PARTES INTERNAS',items:['Aceite dieléctrico','Capacitor','Sellos']},
+{title:'5. MANTENIMIENTO Y VERIFICACIÓN DE TAPONES DE DRENADO',items:[]},
+{title:'6. MANTENIMIENTO Y VERIFICACIÓN DE VOLTAJE DE TRABAJO',items:[]},
+{title:'7. VERIFICACIÓN DE CONDICIONES DEL EJE',items:[]},
+{title:'8. VERIFICACIÓN DE LA REJILLA DE ENTRADA',items:[]},
+{title:'9. VERIFICACIÓN DEL CABLE SUMERGIBLE',items:[]},
+{title:'10. VERIFICACIÓN DEL ACOPLAMIENTO',items:[]},
+{title:'11. VÁLVULA DE RETENCIÓN',items:[]},
+{title:'12. REVISIÓN DE LA CARCASA',items:[]}
 ],
 bioamp:[
-{title:'1. Verificación de accesorios',items:['Regulador de presión de agua','Pijas','Taquetes','Cinchos','Manguera de entrada de agua','Manguera de salida de agua','Cerradura en buen estado (No oxidada)','Ménsula de sujeción a pared','Abrazaderas de uña','Llaves','Abrazaderas sin fin','Escobilla para limpieza','Recubrimiento de la tarjeta','Desinfección del tanque','Manual de operaciones']},
-{title:'2. Funcionamiento de máquina BioAmp',items:['Enciende','Alimentador de Pellets','Vibrador','Válvula Solenoide de descarga/recirculación','Válvula solenoide de alimentación','Bomba de recirculación','Salida de agua','Entrada de agua','Funcionamiento del controlador electrónico','Equipo limpio, pintura y apariencia','Manual de operaciones','Tarjeta revestida','Pruebas de alarma','Ejecución D-test','No. de serie revisado']}
+{title:'1. VERIFICACIÓN DE ACCESORIOS',items:['Regulador de presión de agua','Pijas','Taquetes','Cinchos','Manguera de entrada de agua','Manguera de salida de agua','Cerradura en buen estado (No oxidada)','Ménsula de sujeción a pared','Abrazaderas de uña','Llaves','Abrazaderas sin fin','Escobilla para limpieza','Recubrimiento de la tarjeta','Desinfección del tanque','Manual de operaciones']},
+{title:'2. FUNCIONAMIENTO DE MÁQUINA BIOAMP',items:['Enciende','Alimentador de Pellets','Vibrador','Válvula Solenoide de descarga/recirculación','Válvula solenoide de alimentación','Bomba de recirculación','Salida de agua','Entrada de agua','Funcionamiento del controlador electrónico','Equipo limpio, pintura y apariencia general','Manual de operaciones','Tarjeta revestida','Pruebas de alarma','Ejecución D-test','No. de serie revisado']}
 ],
 filtro:[
-{title:'1. SEGURIDAD Y CONDICIONES PREVIAS',items:['Motobomba detenida antes de cambiar válvula','Sistema sin presión antes de intervenir','Área de trabajo limpia, seca, ventilada','Personal calificado y herramientas adecuadas']},
-{title:'2. INSPECCIÓN GENERAL DEL FILTRO',items:['Tanque sin grietas, deformaciones o daños','Base del tanque firme, estable y nivelada','Válvula selectora de 6 vías sin daños','Empaque de sellado en buen estado','Bridas y abrazaderas firmes sin fugas','Manómetro íntegro y legible','Conexiones firmes y sin fugas','Tapón de drenado instalado sin fugas']},
-{title:'3. MEDIO FILTRANTE Y COMPONENTES INTERNOS',items:['Medio filtrante sin degradación','Nivel/carga conforme a especificación','Crepinas sin obstrucción o daño','No hay arena en el retorno/piscina']},
-{title:'4. SISTEMA ASOCIADO',items:['Colador/canastilla limpio','Desnatador libre de obstrucciones','Equilibrio químico verificado','Temperatura ≤ 43°C']},
-{title:'5. PRUEBA DE OPERACIÓN Y LIMPIEZA',items:['Modo FILTRACIÓN: flujo normal','Presión registrada y comparada','Si supera 7.2 psi se realiza RETROLAVADO','RETROLAVADO: 1-3 minutos','ENJUAGUE: ½-1 minuto','Válvula regresada a operación','Motobomba detenida antes de cambiar válvula']}
+{title:'1. SEGURIDAD Y CONDICIONES PREVIAS',items:['Motobomba detenida antes de cambiar la posición de la válvula selectora','Sistema sin presión antes de intervenir el filtro o sus componentes','Área de trabajo limpia, seca, ventilada y con acceso seguro','Se cuenta con personal calificado y herramientas adecuadas para la intervención']},
+{title:'2. INSPECCIÓN GENERAL DEL FILTRO',items:['Tanque de filtración sin grietas, deformaciones, golpes o daños visibles','Base del tanque firme, estable y nivelada','Válvula selectora de 6 vías sin daños visibles y con accionamiento correcto','Empaque de sellado / junta tórica en buen estado y sin fugas','Bridas y abrazaderas de ajuste completas, firmes y sin fugas','Manómetro íntegro, legible y con lectura visible','Conexiones de entrada, retorno y desagüe firmes y sin fugas','Tapón de drenado instalado y sin fugas']},
+{title:'3. MEDIO FILTRANTE Y COMPONENTES INTERNOS',items:['Condición del medio filtrante (arena) revisada; sin evidencia de degradación evidente','Nivel / carga del medio filtrante verificado conforme a especificación','Crepinas y colector sin evidencia de obstrucción o daño','No se observa presencia de arena en el retorno / piscina']},
+{title:'4. SISTEMA ASOCIADO',items:['Colador / canastilla de la motobomba limpio','Desnatador limpio y libre de obstrucciones','Equilibrio químico del agua verificado conforme al procedimiento del sitio','Temperatura de operación del agua dentro del límite indicado (máximo 43 °C)']},
+{title:'5. PRUEBA DE OPERACIÓN Y LIMPIEZA',items:['Modo FILTRACIÓN: flujo de retorno normal y agua filtrada sin arrastre visible de arena','Presión de operación registrada y comparada con la presión inicial','Si la presión supera en 7.2 psi (0.5 bar) la presión inicial, se realiza RETROLAVADO','RETROLAVADO: realizado con motobomba operando; duración 1 a 3 minutos','ENJUAGUE: realizado después del retrolavado; duración ½ a 1 minuto','Después de la limpieza, válvula regresada a la posición de operación','Se detuvo la motobomba antes de cada cambio de posición de la válvula selectora']}
 ]};
-function selectReportType(t,btn){currentReportType=t;document.querySelectorAll('.report-type-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');document.getElementById('reportForm').style.display='block';renderChecklist();setTimeout(initCanvas,100)}
-function renderChecklist(){const c=document.getElementById('checklistContainer');const ch=checklists[currentReportType];if(!ch){c.innerHTML='';return}let h='';ch.forEach((s,si)=>{h+=`<div class="checklist-section"><div class="checklist-title">${s.title}</div>`;if(s.items.length===0){h+=`<div class="checklist-item"><div class="checklist-item-text">Verificación general</div><div class="checklist-options"><button class="checklist-option ok" onclick="setCheck(this,'ok')">OK</button><button class="checklist-option no" onclick="setCheck(this,'no')">NO</button><button class="checklist-option na" onclick="setCheck(this,'na')">N/A</button></div></div>`}else{s.items.forEach((it,ii)=>{h+=`<div class="checklist-item"><div class="checklist-item-text">${it}</div><div class="checklist-options"><button class="checklist-option ok" onclick="setCheck(this,'ok')">OK</button><button class="checklist-option no" onclick="setCheck(this,'no')">NO</button><button class="checklist-option na" onclick="setCheck(this,'na')">N/A</button></div></div>`})}h+=`</div>`});c.innerHTML=h}
-function setCheck(btn,st){const p=btn.parentElement;p.querySelectorAll('.checklist-option').forEach(b=>b.classList.remove('ok','no','na'));btn.classList.add(st)}
+
+function selectReportType(t,btn){
+currentReportType=t;
+document.querySelectorAll('.report-type-btn').forEach(b=>b.classList.remove('selected'));
+btn.classList.add('selected');
+document.getElementById('reportForm').style.display='block';
+renderChecklist();
+setTimeout(()=>{initCanvas(1);initCanvas(2)},200);
+}
+
+function renderChecklist(){
+const c=document.getElementById('checklistContainer');
+const ch=checklists[currentReportType];
+if(!ch){c.innerHTML='';return}
+let h='';
+ch.forEach(s=>{
+h+=`<div class="checklist-section"><div class="checklist-title">${s.title}</div>`;
+if(s.items.length===0){
+h+=`<div class="checklist-item"><div class="checklist-item-text">Verificación general</div><div class="checklist-options"><button class="checklist-option ok" onclick="setCheck(this,'ok')">OK</button><button class="checklist-option no" onclick="setCheck(this,'no')">NO</button><button class="checklist-option na" onclick="setCheck(this,'na')">N/A</button></div></div>`;
+}else{
+s.items.forEach(it=>{
+h+=`<div class="checklist-item"><div class="checklist-item-text">${it}</div><div class="checklist-options"><button class="checklist-option ok" onclick="setCheck(this,'ok')">OK</button><button class="checklist-option no" onclick="setCheck(this,'no')">NO</button><button class="checklist-option na" onclick="setCheck(this,'na')">N/A</button></div></div>`;
+});
+}
+h+=`</div>`;
+});
+c.innerHTML=h;
+}
+
+function setCheck(btn,st){
+const p=btn.parentElement;
+p.querySelectorAll('.checklist-option').forEach(b=>b.classList.remove('ok','no','na'));
+btn.classList.add(st);
+}
+
+// ============ IMÁGENES ============
 function captureImage(){document.getElementById('imageInput').click()}
-function handleImageCapture(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{reportImages.push(ev.target.result);renderImages()};r.readAsDataURL(f);e.target.value=''}
-function renderImages(){const g=document.getElementById('imageGrid');g.innerHTML='';reportImages.forEach((img,i)=>{const d=document.createElement('div');d.className='image-item';d.innerHTML=`<img src="${img}"><button class="remove-img" onclick="removeImage(${i})">×</button>`;g.appendChild(d)});const b=document.createElement('button');b.className='add-image-btn';b.onclick=captureImage;b.textContent='+';g.appendChild(b)}
+function handleImageCapture(e){
+const files=e.target.files;
+if(!files)return;
+Array.from(files).forEach(file=>{
+const r=new FileReader();
+r.onload=ev=>{reportImages.push(ev.target.result);renderImages()};
+r.readAsDataURL(file);
+});
+e.target.value='';
+}
+function renderImages(){
+const g=document.getElementById('imageGrid');
+g.innerHTML='';
+reportImages.forEach((img,i)=>{
+const d=document.createElement('div');
+d.className='image-item';
+d.innerHTML=`<img src="${img}"><button class="remove-img" onclick="removeImage(${i})">×</button>`;
+g.appendChild(d);
+});
+const b=document.createElement('button');
+b.className='add-image-btn';
+b.onclick=captureImage;
+b.textContent='📷+';
+g.appendChild(b);
+}
 function removeImage(i){reportImages.splice(i,1);renderImages()}
-const canvas=document.getElementById('signatureCanvas');const ctx=canvas.getContext('2d');let isDrawing=false,lastX=0,lastY=0;
-function initCanvas(){const r=canvas.getBoundingClientRect();canvas.width=r.width;canvas.height=r.height;ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.lineCap='round'}
+
+// ============ FIRMAS (2 CANVAS) ============
+const canvas1=document.getElementById('signatureCanvas1');
+const canvas2=document.getElementById('signatureCanvas2');
+const ctx1=canvas1.getContext('2d');
+const ctx2=canvas2.getContext('2d');
+
+function initCanvas(num){
+const canvas=num===1?canvas1:canvas2;
+const ctx=num===1?ctx1:ctx2;
+const r=canvas.getBoundingClientRect();
+canvas.width=r.width;
+canvas.height=r.height;
+ctx.strokeStyle='#000';
+ctx.lineWidth=2;
+ctx.lineCap='round';
+}
+
+function setupCanvas(canvas,ctx){
+let isDrawing=false,lastX=0,lastY=0;
 canvas.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];const r=canvas.getBoundingClientRect();isDrawing=true;lastX=t.clientX-r.left;lastY=t.clientY-r.top});
 canvas.addEventListener('touchmove',e=>{e.preventDefault();if(!isDrawing)return;const t=e.touches[0];const r=canvas.getBoundingClientRect();const x=t.clientX-r.left;const y=t.clientY-r.top;ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(x,y);ctx.stroke();lastX=x;lastY=y});
 canvas.addEventListener('touchend',()=>isDrawing=false);
 canvas.addEventListener('mousedown',e=>{isDrawing=true;lastX=e.offsetX;lastY=e.offsetY});
 canvas.addEventListener('mousemove',e=>{if(!isDrawing)return;ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(e.offsetX,e.offsetY);ctx.stroke();lastX=e.offsetX;lastY=e.offsetY});
 canvas.addEventListener('mouseup',()=>isDrawing=false);
-function clearSignature(){ctx.clearRect(0,0,canvas.width,canvas.height);signatureData=null}
-function saveSignature(){signatureData=canvas.toDataURL();showNotification('✅ Firma guardada')}
-function generateReport(){if(!currentReportType){showNotification('⚠️ Selecciona tipo');return}const a=document.getElementById('rpArea').value;const e=document.getElementById('rpEquipo').value;const f=document.getElementById('rpFecha').value;if(!a||!e||!f){showNotification('⚠️ Completa área, equipo y fecha');return}const cd=[];document.querySelectorAll('.checklist-section').forEach(s=>{const t=s.querySelector('.checklist-title').textContent;const items=[];s.querySelectorAll('.checklist-item').forEach(it=>{const tx=it.querySelector('.checklist-item-text').textContent;let st='N/A';if(it.querySelector('.ok'))st='OK';if(it.querySelector('.no'))st='NO';if(it.querySelector('.na'))st='N/A';items.push({text:tx,status:st})});cd.push({title:t,items})});reportData={type:currentReportType,area:a,equipo:e,marca:document.getElementById('rpMarca').value,serie:document.getElementById('rpSerie').value,economico:document.getElementById('rpEconomico').value,fecha:f,tipo:document.getElementById('rpTipo').value,proximo:document.getElementById('rpProximo').value,observaciones:document.getElementById('rpObservaciones').value,checklist:cd,images:reportImages,signature:signatureData,user:currentUser.name,generatedAt:new Date().toISOString()};renderReportPreview();showNotification('✅ Reporte generado')}
-function renderReportPreview(){if(!reportData)return;const p=document.getElementById('reportPreview');p.style.display='block';const tn={bomba:'Mantto Preventivo Bombas',bioamp:'Mantto Equipos BioAmp',filtro:'Inspección Filtro de Arena'};let h=`<div class="report-preview"><h3>SIY - ${tn[reportData.type]}</h3><div class="rp-header"><div class="rp-item"><div class="rp-label">Área:</div><div class="rp-value">${reportData.area}</div></div><div class="rp-item"><div class="rp-label">Equipo:</div><div class="rp-value">${reportData.equipo}</div></div><div class="rp-item"><div class="rp-label">Marca:</div><div class="rp-value">${reportData.marca||'-'}</div></div><div class="rp-item"><div class="rp-label">Serie:</div><div class="rp-value">${reportData.serie||'-'}</div></div><div class="rp-item"><div class="rp-label">Económico:</div><div class="rp-value">${reportData.economico||'-'}</div></div><div class="rp-item"><div class="rp-label">Fecha:</div><div class="rp-value">${reportData.fecha}</div></div><div class="rp-item"><div class="rp-label">Tipo:</div><div class="rp-value">${reportData.tipo}</div></div><div class="rp-item"><div class="rp-label">Próximo:</div><div class="rp-value">${reportData.proximo||'-'}</div></div><div class="rp-item"><div class="rp-label">Técnico:</div><div class="rp-value">${reportData.user}</div></div></div>`;reportData.checklist.forEach(s=>{h+=`<div class="rp-section"><div class="rp-section-title">${s.title}</div>`;s.items.forEach(it=>{h+=`<div class="rp-checklist-item"><span>${it.text}</span><span style="color:${it.status==='OK'?'#22c55e':it.status==='NO'?'#ef4444':'#9ca3af'};font-weight:600">${it.status}</span></div>`});h+=`</div>`});if(reportData.observaciones)h+=`<div class="rp-section"><div class="rp-section-title">Observaciones</div><div>${reportData.observaciones}</div></div>`;if(reportData.images.length>0){h+=`<div class="rp-section"><div class="rp-section-title">Evidencia (${reportData.images.length})</div><div class="rp-images">`;reportData.images.forEach(i=>h+=`<img src="${i}">`);h+=`</div></div>`}if(reportData.signature)h+=`<div class="rp-signature"><div class="rp-section-title">Firma</div><img src="${reportData.signature}"></div>`;h+=`</div>`;p.innerHTML=h;p.scrollIntoView({behavior:'smooth'})}
-function sendReportEmail(){if(!reportData){showNotification('⚠️ Genera primero');return}const s=`Reporte ${reportData.tipo} - ${reportData.equipo} - ${reportData.fecha}`;let b=`Reporte: ${reportData.tipo}\nEquipo: ${reportData.equipo}\nÁrea: ${reportData.area}\nFecha: ${reportData.fecha}\nTécnico: ${reportData.user}\n\n`;reportData.checklist.forEach(sc=>{b+=`\n${sc.title}\n`;sc.items.forEach(it=>b+=`  ${it.text}: ${it.status}\n`)});b+=`\nObservaciones:\n${reportData.observaciones||'Sin observaciones'}\n\nImágenes: ${reportData.images.length}\nFirma: ${reportData.signature?'Sí':'No'}`;window.location.href=`mailto:?subject=${encodeURIComponent(s)}&body=${encodeURIComponent(b)}`;showNotification('📧 Abriendo correo...')}
+}
+setupCanvas(canvas1,ctx1);
+setupCanvas(canvas2,ctx2);
+
+function clearSignature(num){
+const ctx=num===1?ctx1:ctx2;
+const canvas=num===1?canvas1:canvas2;
+ctx.clearRect(0,0,canvas.width,canvas.height);
+if(num===1)signatureData1=null;else signatureData2=null;
+}
+function saveSignature(num){
+if(num===1){signatureData1=canvas1.toDataURL();showNotification('✅ Firma del técnico guardada')}
+else{signatureData2=canvas2.toDataURL();showNotification('✅ Firma del supervisor guardada')}
+}
+
+// ============ GENERAR PDF ============
+async function generatePDF(){
+if(!currentReportType){showNotification('⚠️ Selecciona tipo');return}
+if(!signatureData1||!signatureData2){showNotification('⚠️ Faltan las dos firmas');return}
+
+// Recopilar datos
+const data={
+numero:document.getElementById('rpNumero').value||'S/N',
+fecha:document.getElementById('rpFecha').value,
+area:document.getElementById('rpArea').value,
+equipo:document.getElementById('rpEquipo').value,
+marca:document.getElementById('rpMarca').value,
+serie:document.getElementById('rpSerie').value,
+economico:document.getElementById('rpEconomico').value,
+tipo:document.getElementById('rpTipo').value,
+tecnico:document.getElementById('rpTecnico').value,
+supervisor:document.getElementById('rpSupervisor').value,
+proximo:document.getElementById('rpProximo').value,
+observaciones:document.getElementById('rpObservaciones').value
+};
+
+if(!data.fecha||!data.equipo){showNotification('⚠️ Completa fecha y equipo');return}
+
+// Recopilar checklist
+const checklist=[];
+document.querySelectorAll('.checklist-section').forEach(s=>{
+const title=s.querySelector('.checklist-title').textContent;
+const items=[];
+s.querySelectorAll('.checklist-item').forEach(it=>{
+const text=it.querySelector('.checklist-item-text').textContent;
+let status='N/A';
+if(it.querySelector('.ok'))status='OK';
+if(it.querySelector('.no'))status='NO';
+if(it.querySelector('.na'))status='N/A';
+items.push({text,status});
+});
+checklist.push({title,items});
+});
+
+// Mostrar "Generando..."
+showNotification('📄 Generando PDF...');
+
+// Construir HTML del PDF
+const html=buildPDFHTML(data,checklist);
+const container=document.getElementById('pdfContainer');
+container.innerHTML=html;
+container.style.display='block';
+
+// Esperar a que las imágenes carguen
+await new Promise(r=>setTimeout(r,500));
+
+// Generar PDF con html2canvas + jsPDF
+try{
+const {jsPDF}=window.jspdf;
+const pdf=new jsPDF('p','mm','letter');
+const pdfWidth=pdf.internal.pageSize.getWidth();
+const pdfHeight=pdf.internal.pageSize.getHeight();
+
+const canvas=await html2canvas(container,{
+scale:2,
+useCORS:true,
+backgroundColor:'#ffffff',
+logging:false
+});
+
+const imgData=canvas.toDataURL('image/png');
+const imgWidth=pdfWidth;
+const imgHeight=(canvas.height*imgWidth)/canvas.width;
+
+let position=0;
+let remaining=imgHeight;
+
+while(remaining>0){
+pdf.addImage(imgData,'PNG',0,position-imgHeight+pdfHeight,imgWidth,imgHeight);
+remaining-=pdfHeight;
+if(remaining>0)pdf.addPage();
+position+=pdfHeight;
+}
+
+pdf.save(`Reporte_${currentReportType}_${data.fecha}.pdf`);
+showNotification('✅ PDF generado exitosamente');
+}catch(e){
+showNotification('❌ Error: '+e.message);
+console.error(e);
+}
+
+container.style.display='none';
+}
+
+function buildPDFHTML(data,checklist){
+const title=reportTitles[currentReportType];
+let h=`
+<div style="font-family:Arial,sans-serif;padding:20px;color:#000;background:#fff">
+<!-- ENCABEZADO -->
+<table style="width:100%;border-collapse:collapse;margin-bottom:20px">
+<tr>
+<td style="width:30%;border:2px solid #1a7a5a;padding:10px;text-align:center">
+<div style="font-size:24px;font-weight:bold;color:#1a7a5a">SIY</div>
+<div style="font-size:10px;color:#1a7a5a">SOLUCIONES INTEGRALES<br>YERUKIM</div>
+</td>
+<td style="width:70%;border:2px solid #1a7a5a;padding:10px">
+<div style="font-size:14px;font-weight:bold;color:#1a7a5a;text-align:center">${title}</div>
+<div style="font-size:10px;text-align:center;margin-top:5px">Sistema de Gestión de Mantenimiento</div>
+</td>
+</tr>
+</table>
+
+<!-- DATOS GENERALES -->
+<div style="border:1px solid #333;padding:10px;margin-bottom:15px">
+<div style="font-weight:bold;background:#1a7a5a;color:#fff;padding:5px;margin:-10px -10px 10px -10px">DATOS GENERALES</div>
+<table style="width:100%;font-size:11px">
+<tr><td style="padding:4px"><b>No. Reporte:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">${data.numero}</td><td style="padding:4px"><b>Fecha:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">${data.fecha}</td></tr>
+<tr><td style="padding:4px"><b>Área:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">${data.area}</td><td style="padding:4px"><b>Equipo/TAG:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">${data.equipo}</td></tr>
+<tr><td style="padding:4px"><b>Marca/Modelo:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">${data.marca||'-'}</td><td style="padding:4px"><b>No. Serie:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">${data.serie||'-'}</td></tr>
+<tr><td style="padding:4px"><b>No. Económico:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">${data.economico||'-'}</td><td style="padding:4px"><b>Tipo Mantto:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">${data.tipo}</td></tr>
+<tr><td style="padding:4px"><b>Próximo Servicio:</b></td><td colspan="3" style="padding:4px;border-bottom:1px solid #ccc">${data.proximo||'-'}</td></tr>
+</table>
+</div>
+
+<!-- CHECKLIST -->
+<div style="border:1px solid #333;padding:10px;margin-bottom:15px">
+<div style="font-weight:bold;background:#1a7a5a;color:#fff;padding:5px;margin:-10px -10px 10px -10px">LISTA DE VERIFICACIÓN</div>
+<table style="width:100%;border-collapse:collapse;font-size:10px">
+<thead>
+<tr style="background:#f0f0f0">
+<th style="border:1px solid #333;padding:5px;text-align:left;width:60%">PUNTO DE INSPECCIÓN</th>
+<th style="border:1px solid #333;padding:5px;width:10%">OK</th>
+<th style="border:1px solid #333;padding:5px;width:10%">NO</th>
+<th style="border:1px solid #333;padding:5px;width:10%">N/A</th>
+<th style="border:1px solid #333;padding:5px;width:10%">OBS</th>
+</tr>
+</thead>
+<tbody>`;
+
+checklist.forEach(section=>{
+h+=`<tr><td colspan="5" style="background:#e8f5e9;padding:5px;font-weight:bold;border:1px solid #333">${section.title}</td></tr>`;
+section.items.forEach(item=>{
+const ok=item.status==='OK'?'✓':'';
+const no=item.status==='NO'?'✓':'';
+const na=item.status==='N/A'?'✓':'';
+h+=`<tr>
+<td style="border:1px solid #333;padding:4px">${item.text}</td>
+<td style="border:1px solid #333;padding:4px;text-align:center">${ok}</td>
+<td style="border:1px solid #333;padding:4px;text-align:center">${no}</td>
+<td style="border:1px solid #333;padding:4px;text-align:center">${na}</td>
+<td style="border:1px solid #333;padding:4px"></td>
+</tr>`;
+});
+});
+
+h+=`</tbody></table></div>`;
+
+// Observaciones
+if(data.observaciones){
+h+=`<div style="border:1px solid #333;padding:10px;margin-bottom:15px">
+<div style="font-weight:bold;background:#1a7a5a;color:#fff;padding:5px;margin:-10px -10px 10px -10px">OBSERVACIONES</div>
+<div style="font-size:11px;min-height:60px">${data.observaciones}</div>
+</div>`;
+}
+
+// Fotos
+if(reportImages.length>0){
+h+=`<div style="border:1px solid #333;padding:10px;margin-bottom:15px">
+<div style="font-weight:bold;background:#1a7a5a;color:#fff;padding:5px;margin:-10px -10px 10px -10px">EVIDENCIA FOTOGRÁFICA (${reportImages.length} fotos)</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">`;
+reportImages.forEach((img,i)=>{
+h+=`<div style="border:1px solid #ccc;padding:5px"><img src="${img}" style="width:100%;height:150px;object-fit:cover"><div style="font-size:9px;text-align:center;margin-top:3px">Foto ${i+1}</div></div>`;
+});
+h+=`</div></div>`;
+}
+
+// FIRMAS
+h+=`<div style="margin-top:30px">
+<table style="width:100%;border-collapse:collapse">
+<tr>
+<td style="width:50%;padding:20px;text-align:center;border:1px solid #333">
+<div style="height:80px;margin-bottom:10px">
+${signatureData1?`<img src="${signatureData1}" style="max-height:80px;max-width:200px">`:''}
+</div>
+<div style="border-top:1px solid #000;padding-top:5px">
+<div style="font-size:11px;font-weight:bold">${data.tecnico||'_________________'}</div>
+<div style="font-size:10px">TÉCNICO QUE REALIZA EL MANTENIMIENTO</div>
+</div>
+</td>
+<td style="width:50%;padding:20px;text-align:center;border:1px solid #333">
+<div style="height:80px;margin-bottom:10px">
+${signatureData2?`<img src="${signatureData2}" style="max-height:80px;max-width:200px">`:''}
+</div>
+<div style="border-top:1px solid #000;padding-top:5px">
+<div style="font-size:11px;font-weight:bold">${data.supervisor||'_________________'}</div>
+<div style="font-size:10px">SUPERVISOR QUE REVISA Y APRUEBA</div>
+</div>
+</td>
+</tr>
+</table>
+</div>
+
+<!-- PIE DE PÁGINA -->
+<div style="margin-top:30px;padding-top:10px;border-top:2px solid #1a7a5a;text-align:center;font-size:9px;color:#666">
+SIY Soluciones Integrales Yerukim | PTAR - Sistema de Gestión de Mantenimiento<br>
+Reporte generado el ${new Date().toLocaleString('es-MX')} | Usuario: ${currentUser?currentUser.name:'Sistema'}
+</div>
+</div>`;
+
+return h;
+}
+
+function previewReport(){
+if(!currentReportType){showNotification('⚠️ Selecciona tipo');return}
+showNotification('👁️ Generando vista previa...');
+generatePDF();
+}
+
+function sendReportEmail(){
+if(!currentReportType){showNotification('⚠️ Genera el PDF primero');return}
+const equipo=document.getElementById('rpEquipo').value;
+const fecha=document.getElementById('rpFecha').value;
+const tecnico=document.getElementById('rpTecnico').value;
+const supervisor=document.getElementById('rpSupervisor').value;
+const subject=`Reporte ${currentReportType.toUpperCase()} - ${equipo} - ${fecha}`;
+const body=`Reporte: ${reportTitles[currentReportType]}\n\nEquipo: ${equipo}\nFecha: ${fecha}\nTécnico: ${tecnico}\nSupervisor: ${supervisor}\n\nAdjunto: PDF con firmas y evidencia fotográfica.\n\nNota: Adjunte el PDF generado desde la app.`;
+window.location.href=`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+showNotification('📧 Abriendo correo...');
+}
 
 function registrarEnergia(){const a=parseFloat(document.getElementById('energiaAnt').value);const ac=parseFloat(document.getElementById('energiaAct').value);const p=document.getElementById('energiaPeriodo').value;const c=parseFloat(document.getElementById('energiaCosto').value)||0;if(isNaN(a)||isNaN(ac)){showNotification('⚠️ Ingresa lecturas');return}const con=ac-a;const tot=con*c;const n=new Date();db.energia.push({time:n.toLocaleTimeString('es-MX'),date:n.toLocaleDateString('es-MX'),ant:a,act:ac,consumo:con,periodo:p,costoUnit:c,total:tot});saveDB();document.getElementById('energiaResumen').innerHTML=`<div class="alert alert-success">✅ Consumo: ${con.toFixed(2)} kWh | Costo: $${tot.toFixed(2)}</div>`;showNotification('⚡ Registrado')}
 function agregarQuimico(){const n=document.getElementById('quimNombre').value;const s=parseFloat(document.getElementById('quimStock').value);const u=document.getElementById('quimUnidad').value;const m=parseFloat(document.getElementById('quimMin').value);if(!n||isNaN(s)){showNotification('⚠️ Completa campos');return}db.quimicos.push({nombre:n,stock:s,unid:u,min:m});saveDB();renderQuimicos();showNotification('🧪 Agregado')}
