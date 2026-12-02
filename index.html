@@ -45,7 +45,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .card.active .card-arrow{transform:rotate(180deg)}
 .card.active{border-color:rgba(74,222,128,.3);box-shadow:0 4px 20px rgba(74,222,128,.1)}
 .card-content{max-height:0;overflow:hidden;transition:max-height .4s}
-.card.active .card-content{max-height:5000px}
+.card.active .card-content{max-height:none;overflow:visible}
 .card-inner{padding:0 15px 15px}
 .form-group{margin-bottom:12px}
 .form-label{display:block;font-size:.8em;opacity:.9;margin-bottom:6px;font-weight:500}
@@ -594,8 +594,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 </div>
 
 <script>
-// ============ LOGO SIY REAL (SVG en base64) ============
-const SIY_LOGO_SVG = `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 180">
+// Logo SIY real (SVG como data URL compatible)
+const SIY_LOGO_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 180">
 <path d="M55 15 C30 40, 10 75, 15 110 C20 130, 40 140, 55 130 C45 100, 40 60, 55 15Z" fill="#4a7c3f"/>
 <path d="M55 110 C70 95, 95 90, 115 100 C130 108, 135 120, 125 130 C105 125, 80 120, 55 110Z" fill="#4a7c3f"/>
 <path d="M55 20 C50 50, 48 80, 52 115" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
@@ -609,7 +609,7 @@ const SIY_LOGO_SVG = `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w
 <text x="345" y="55" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">SOLUCIONES</text>
 <text x="345" y="95" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">INTEGRALES</text>
 <text x="345" y="140" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#000000" letter-spacing="3">YERUKIM</text>
-</svg>`)}`;
+</svg>`);
 
 // ============ AUTH ============
 let currentUser=null;
@@ -892,6 +892,7 @@ const {jsPDF}=window.jspdf;
 const pdf=new jsPDF('p','mm','letter');
 const pdfWidth=pdf.internal.pageSize.getWidth();
 const pdfHeight=pdf.internal.pageSize.getHeight();
+const margin=10;
 
 const canvas=await html2canvas(container,{
 scale:2,
@@ -901,17 +902,22 @@ logging:false
 });
 
 const imgData=canvas.toDataURL('image/png');
-const imgWidth=pdfWidth;
+const imgWidth=pdfWidth-(margin*2);
 const imgHeight=(canvas.height*imgWidth)/canvas.width;
 
+let heightLeft=imgHeight;
 let position=0;
-let remaining=imgHeight;
 
-while(remaining>0){
-pdf.addImage(imgData,'PNG',0,position-imgHeight+pdfHeight,imgWidth,imgHeight);
-remaining-=pdfHeight;
-if(remaining>0)pdf.addPage();
-position+=pdfHeight;
+// Primera página
+pdf.addImage(imgData,'PNG',margin,position,imgWidth,imgHeight);
+heightLeft-=pdfHeight;
+
+// Páginas siguientes
+while(heightLeft>0){
+position=heightLeft-imgHeight;
+pdf.addPage();
+pdf.addImage(imgData,'PNG',margin,position,imgWidth,imgHeight);
+heightLeft-=pdfHeight;
 }
 
 pdf.save(`Reporte_${currentReportType}_${data.fecha}.pdf`);
