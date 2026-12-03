@@ -315,21 +315,24 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 <div class="card-arrow">▼</div>
 </div>
 <div class="card-content"><div class="card-inner">
-<div class="alert alert-info">ℹ️ Dispositivos en la misma red WiFi. Soporta Shelly 1, Plus, Pro, Pro 3EM y Wall Display.</div>
+<div class="alert alert-info">ℹ️ Dispositivos en la misma red WiFi. Soporta Shelly 1, Plus, Pro, Pro EM 50, Pro 3EM y Wall Display.</div>
 <div class="shelly-add-form">
 <div class="section-title info">➕ Agregar dispositivo</div>
 <div class="form-group"><label class="form-label">Nombre</label><input type="text" class="form-input" id="shellyName" placeholder="Ej: Bomba Principal"></div>
 <div class="form-row">
 <div class="form-group"><label class="form-label">IP</label><input type="text" class="form-input" id="shellyIP" placeholder="192.168.1.100"></div>
-<div class="form-group"><label class="form-label">Tipo</label><select class="form-select" id="shellyType">
-<option value="shelly1">Shelly 1</option>
-<option value="shelly1pm">Shelly 1PM</option>
-<option value="shelly25">Shelly 2.5</option>
+<div class="form-group"><label class="form-label">Tipo</label><select class="form-select" id="shellyType" onchange="autoSetRelays()">
+<option value="shelly1">Shelly 1 (1 relay)</option>
+<option value="shelly1pm">Shelly 1PM (1 relay + medición)</option>
+<option value="shelly25">Shelly 2.5 (2 relays)</option>
 <option value="shellyplus1">Shelly Plus 1</option>
 <option value="shellyplus1pm">Shelly Plus 1PM</option>
 <option value="shellyplus2pm">Shelly Plus 2PM</option>
 <option value="shellypro1">Shelly Pro 1</option>
+<option value="shellypro2">Shelly Pro 2</option>
+<option value="shellypro3">Shelly Pro 3</option>
 <option value="shellypro4pm">Shelly Pro 4PM</option>
+<option value="shellyproem50">Shelly Pro EM 50 (Monofásico)</option>
 <option value="shellypro3em">Shelly Pro 3EM (Trifásico)</option>
 <option value="shellywalldisplay">Shelly Wall Display</option>
 </select></div>
@@ -710,10 +713,184 @@ function toggleCard(el){el.parentElement.classList.toggle('active')}
 function toggleCardById(id){document.getElementById(id).classList.toggle('active')}
 
 // ============ SHELLY ============
-function addShellyDevice(){const n=document.getElementById('shellyName').value.trim();const ip=document.getElementById('shellyIP').value.trim();const t=document.getElementById('shellyType').value;const r=parseInt(document.getElementById('shellyRelays').value)||0;const u=document.getElementById('shellyUser').value.trim();const p=document.getElementById('shellyPass').value;if(!n||!ip){showNotification('⚠️ Nombre e IP requeridos');return}if(!/^(\d{1,3}\.){3}\d{1,3}$/.test(ip)){showNotification('⚠️ IP inválida');return}const d={id:Date.now(),name:n,ip,type:t,relays:r,user:u,pass:p,createdAt:new Date().toISOString(),relaysState:[],energyData:null,sensorData:null};for(let i=0;i<r;i++)d.relaysState.push({id:i,name:`Relay ${i+1}`,state:false,power:0});if(t==='shellypro3em')d.relays=0;if(t==='shellywalldisplay'&&d.relays===0)d.relays=2;db.shelly.push(d);saveDB();showNotification('✅ Dispositivo agregado');renderShellyDevices();setTimeout(()=>refreshShellyDevice(d.id),500)}
-function renderShellyDevices(){const c=document.getElementById('shellyDevicesList');if(db.shelly.length===0){c.innerHTML='<div class="alert alert-info">ℹ️ Sin dispositivos.</div>';return}c.innerHTML=db.shelly.map(d=>{let h=`<div class="shelly-device online" id="shelly-dev-${d.id}"><div class="shelly-header"><div><div class="shelly-name">${d.name}</div><div class="shelly-ip">${d.ip} • ${d.type}</div></div><div class="shelly-status"><div class="shelly-status-dot" id="shelly-dot-${d.id}"></div><span id="shelly-status-text-${d.id}">Verificando...</span></div></div>`;if(d.type==='shellypro3em'&&d.energyData){h+=`<div class="section-title info">⚡ Medición Trifásica</div><div class="energy-phases">`;['L1','L2','L3'].forEach((ph,i)=>{const dt=d.energyData[i]||{power:0,voltage:0,current:0};h+=`<div class="energy-phase"><div class="energy-phase-label">${ph}</div><div class="energy-phase-value">${dt.power.toFixed(1)}</div><div class="energy-phase-unit">W</div><div style="font-size:.7em;opacity:.6;margin-top:4px">${dt.voltage.toFixed(0)}V | ${dt.current.toFixed(2)}A</div></div>`});h+=`</div><div class="energy-total"><div class="energy-total-label">Potencia Total</div><div class="energy-total-value">${d.energyData.reduce((s,p)=>s+(p.power||0),0).toFixed(1)} W</div></div>`}if(d.type==='shellywalldisplay'&&d.sensorData){h+=`<div class="section-title info">🌡️ Sensores</div><div class="sensor-grid">`;if(d.sensorData.temperature!==undefined)h+=`<div class="sensor-item"><div class="sensor-icon">🌡️</div><div class="sensor-value">${d.sensorData.temperature.toFixed(1)}°C</div><div class="sensor-label">Temp</div></div>`;if(d.sensorData.humidity!==undefined)h+=`<div class="sensor-item"><div class="sensor-icon">💧</div><div class="sensor-value">${d.sensorData.humidity.toFixed(1)}%</div><div class="sensor-label">Humedad</div></div>`;h+=`</div>`}if(d.relays>0){h+=`<div class="shelly-relays">`;d.relaysState.forEach((r,i)=>{h+=`<div class="shelly-relay ${r.state?'on':'off'}"><div class="shelly-relay-name">${r.name}</div><button class="shelly-toggle ${r.state?'on':'off'}" onclick="toggleShellyRelay(${d.id},${i})"></button>${r.power>0?`<div class="shelly-power">⚡ ${r.power.toFixed(1)}W</div>`:''}</div>`});h+=`</div>`}h+=`<div class="shelly-actions"><button class="shelly-btn-refresh" onclick="refreshShellyDevice(${d.id})">🔄</button><button class="shelly-btn-delete" onclick="deleteShellyDevice(${d.id})">🗑️</button></div></div>`;return h}).join('')}
+function autoSetRelays(){
+const tipo=document.getElementById('shellyType').value;
+const relaysInput=document.getElementById('shellyRelays');
+const mapa={
+'shelly1':1,'shelly1pm':1,'shelly25':2,
+'shellyplus1':1,'shellyplus1pm':1,'shellyplus2pm':2,
+'shellypro1':1,'shellypro2':2,'shellypro3':3,'shellypro4pm':4,
+'shellyproem50':1,'shellypro3em':0,'shellywalldisplay':2
+};
+relaysInput.value=mapa[tipo]!==undefined?mapa[tipo]:1;
+}
+
+function addShellyDevice(){
+const n=document.getElementById('shellyName').value.trim();
+const ip=document.getElementById('shellyIP').value.trim();
+const t=document.getElementById('shellyType').value;
+const r=parseInt(document.getElementById('shellyRelays').value)||0;
+const u=document.getElementById('shellyUser').value.trim();
+const p=document.getElementById('shellyPass').value;
+if(!n||!ip){showNotification('⚠️ Nombre e IP requeridos');return}
+if(!/^(\d{1,3}\.){3}\d{1,3}$/.test(ip)){showNotification('⚠️ IP inválida');return}
+const d={id:Date.now(),name:n,ip,type:t,relays:r,user:u,pass:p,createdAt:new Date().toISOString(),relaysState:[],energyData:null,sensorData:null};
+for(let i=0;i<r;i++)d.relaysState.push({id:i,name:`Relay ${i+1}`,state:false,power:0});
+db.shelly.push(d);saveDB();
+document.getElementById('shellyName').value='';
+document.getElementById('shellyIP').value='';
+document.getElementById('shellyUser').value='';
+document.getElementById('shellyPass').value='';
+showNotification('✅ Dispositivo agregado');
+renderShellyDevices();
+setTimeout(()=>refreshShellyDevice(d.id),500);
+}
+function renderShellyDevices(){
+const c=document.getElementById('shellyDevicesList');
+if(db.shelly.length===0){c.innerHTML='<div class="alert alert-info">ℹ️ Sin dispositivos.</div>';return}
+c.innerHTML=db.shelly.map(d=>{
+let h=`<div class="shelly-device online" id="shelly-dev-${d.id}"><div class="shelly-header"><div><div class="shelly-name">${d.name}</div><div class="shelly-ip">${d.ip} • ${d.type}</div></div><div class="shelly-status"><div class="shelly-status-dot" id="shelly-dot-${d.id}"></div><span id="shelly-status-text-${d.id}">Verificando...</span></div></div>`;
+
+// Pro 3EM - Trifásico
+if(d.type==='shellypro3em'&&d.energyData){
+h+=`<div class="section-title info">⚡ Medición Trifásica</div><div class="energy-phases">`;
+['L1','L2','L3'].forEach((ph,i)=>{
+const dt=d.energyData[i]||{power:0,voltage:0,current:0};
+h+=`<div class="energy-phase"><div class="energy-phase-label">${ph}</div><div class="energy-phase-value">${dt.power.toFixed(1)}</div><div class="energy-phase-unit">W</div><div style="font-size:.7em;opacity:.6;margin-top:4px">${dt.voltage.toFixed(0)}V | ${dt.current.toFixed(2)}A</div></div>`;
+});
+h+=`</div><div class="energy-total"><div class="energy-total-label">Potencia Total</div><div class="energy-total-value">${d.energyData.reduce((s,p)=>s+(p.power||0),0).toFixed(1)} W</div></div>`;
+}
+
+// Pro EM 50 - Monofásico con energía acumulada
+if(d.type==='shellyproem50'&&d.energyData&&d.energyData.length>0){
+const em=d.energyData[0];
+h+=`<div class="section-title info">⚡ Medición Monofásica (EM 50)</div>`;
+h+=`<div class="energy-phases" style="grid-template-columns:repeat(3,1fr)">`;
+h+=`<div class="energy-phase"><div class="energy-phase-label">Potencia</div><div class="energy-phase-value">${em.power.toFixed(1)}</div><div class="energy-phase-unit">W</div></div>`;
+h+=`<div class="energy-phase"><div class="energy-phase-label">Voltaje</div><div class="energy-phase-value">${em.voltage.toFixed(1)}</div><div class="energy-phase-unit">V</div></div>`;
+h+=`<div class="energy-phase"><div class="energy-phase-label">Corriente</div><div class="energy-phase-value">${em.current.toFixed(2)}</div><div class="energy-phase-unit">A</div></div>`;
+h+=`</div>`;
+h+=`<div class="energy-total">`;
+h+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">`;
+h+=`<div><div style="font-size:.7em;opacity:.7">Factor Potencia</div><div style="font-size:1.2em;font-weight:700;color:#4ade80">${em.pf?em.pf.toFixed(2):'-'}</div></div>`;
+h+=`<div><div style="font-size:.7em;opacity:.7">Frecuencia</div><div style="font-size:1.2em;font-weight:700;color:#4ade80">${em.freq?em.freq.toFixed(1):'-'} Hz</div></div>`;
+h+=`<div><div style="font-size:.7em;opacity:.7">Energía Total</div><div style="font-size:1.2em;font-weight:700;color:#4ade80">${em.energy?em.energy.toFixed(2):'-'} kWh</div></div>`;
+h+=`</div></div>`;
+}
+
+// Wall Display - Sensores
+if(d.type==='shellywalldisplay'&&d.sensorData){
+h+=`<div class="section-title info">🌡️ Sensores</div><div class="sensor-grid">`;
+if(d.sensorData.temperature!==undefined)h+=`<div class="sensor-item"><div class="sensor-icon">🌡️</div><div class="sensor-value">${d.sensorData.temperature.toFixed(1)}°C</div><div class="sensor-label">Temp</div></div>`;
+if(d.sensorData.humidity!==undefined)h+=`<div class="sensor-item"><div class="sensor-icon">💧</div><div class="sensor-value">${d.sensorData.humidity.toFixed(1)}%</div><div class="sensor-label">Humedad</div></div>`;
+h+=`</div>`;
+}
+
+// Relays (si tiene)
+if(d.relays>0){
+h+=`<div class="shelly-relays">`;
+d.relaysState.forEach((r,i)=>{
+h+=`<div class="shelly-relay ${r.state?'on':'off'}"><div class="shelly-relay-name">${r.name}</div><button class="shelly-toggle ${r.state?'on':'off'}" onclick="toggleShellyRelay(${d.id},${i})"></button>${r.power>0?`<div class="shelly-power">⚡ ${r.power.toFixed(1)}W</div>`:''}</div>`;
+});
+h+=`</div>`;
+}
+
+h+=`<div class="shelly-actions"><button class="shelly-btn-refresh" onclick="refreshShellyDevice(${d.id})">🔄</button><button class="shelly-btn-delete" onclick="deleteShellyDevice(${d.id})">🗑️</button></div></div>`;
+return h;
+}).join('');
+}
 async function toggleShellyRelay(id,ri){const d=db.shelly.find(x=>x.id===id);if(!d)return;const r=d.relaysState[ri];const ns=!r.state;const dot=document.getElementById(`shelly-dot-${id}`);if(dot)dot.className='shelly-status-dot loading';try{let ok=false;const isPlus=d.type.includes('plus')||d.type.includes('pro')||d.type==='shellywalldisplay';if(isPlus){const h={'Content-Type':'application/json'};if(d.user)h['Authorization']='Basic '+btoa(d.user+':'+d.pass);const resp=await fetch(`http://${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'Switch.Set',params:{id:ri,turn:ns}})});if(resp.ok){const dt=await resp.json();ok=dt.result!==undefined}}else{const a=d.user?`${d.user}:${d.pass}@`:'';const resp=await fetch(`http://${a}${d.ip}/relay/${ri}?turn=${ns?'on':'off'}`);ok=resp.ok}if(ok){r.state=ns;saveDB();logShelly(d.name,r.name,ns?'ON':'OFF','✅')}else{logShelly(d.name,r.name,ns?'ON':'OFF','❌')}}catch(e){logShelly(d.name,r.name,ns?'ON':'OFF','❌')}renderShellyDevices()}
-async function refreshShellyDevice(id){const d=db.shelly.find(x=>x.id===id);if(!d)return;const dot=document.getElementById(`shelly-dot-${id}`);const st=document.getElementById(`shelly-status-text-${id}`);if(dot)dot.className='shelly-status-dot loading';if(st)st.textContent='Conectando...';try{const isPlus=d.type.includes('plus')||d.type.includes('pro')||d.type==='shellywalldisplay';if(isPlus){const h={'Content-Type':'application/json'};if(d.user)h['Authorization']='Basic '+btoa(d.user+':'+d.pass);if(d.type==='shellypro3em'){d.energyData=[];for(let i=0;i<3;i++){try{const r=await fetch(`http://${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'EM.GetStatus',params:{id:i}})});if(r.ok){const rd=await r.json();d.energyData.push({power:rd.result.act_power||0,voltage:rd.result.voltage||0,current:rd.result.current||0})}else d.energyData.push({power:0,voltage:0,current:0})}catch(e){d.energyData.push({power:0,voltage:0,current:0})}}}if(d.type==='shellywalldisplay'){try{const t=await fetch(`http://${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'Temperature.GetStatus',params:{id:0}})});if(t.ok){const td=await t.json();d.sensorData=d.sensorData||{};d.sensorData.temperature=td.result.tC||0}}catch(e){}try{const hu=await fetch(`http://${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'Humidity.GetStatus',params:{id:0}})});if(hu.ok){const hd=await hu.json();d.sensorData=d.sensorData||{};d.sensorData.humidity=hd.result.rh||0}}catch(e){}}for(let i=0;i<d.relays;i++){try{const r=await fetch(`http://${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'Switch.GetStatus',params:{id:i}})});if(r.ok){const rd=await r.json();if(d.relaysState[i]){d.relaysState[i].state=rd.result.output;d.relaysState[i].power=rd.result.apower||0}}}catch(e){}}}else{const a=d.user?`${d.user}:${d.pass}@`:'';const resp=await fetch(`http://${a}${d.ip}/status`);if(resp.ok){const dt=await resp.json();if(dt.relays)dt.relays.forEach((r,i)=>{if(d.relaysState[i]){d.relaysState[i].state=r.ison;d.relaysState[i].power=r.power||0}})}}if(dot)dot.className='shelly-status-dot';if(st)st.textContent='En línea';saveDB();renderShellyDevices()}catch(e){if(dot)dot.className='shelly-status-dot off';if(st)st.textContent='Sin conexión'}}
+async function refreshShellyDevice(id){
+const d=db.shelly.find(x=>x.id===id);if(!d)return;
+const dot=document.getElementById(`shelly-dot-${id}`);
+const st=document.getElementById(`shelly-status-text-${id}`);
+if(dot)dot.className='shelly-status-dot loading';
+if(st)st.textContent='Conectando...';
+try{
+const isPlus=d.type.includes('plus')||d.type.includes('pro')||d.type==='shellywalldisplay';
+if(isPlus){
+const h={'Content-Type':'application/json'};
+if(d.user)h['Authorization']='Basic '+btoa(d.user+':'+d.pass);
+
+// Pro 3EM - Trifásico (3 canales)
+if(d.type==='shellypro3em'){
+d.energyData=[];
+for(let i=0;i<3;i++){
+try{
+const r=await fetch(`http://${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'EM.GetStatus',params:{id:i}})});
+if(r.ok){const rd=await r.json();d.energyData.push({power:rd.result.act_power||0,voltage:rd.result.voltage||0,current:rd.result.current||0})}
+else d.energyData.push({power:0,voltage:0,current:0})
+}catch(e){d.energyData.push({power:0,voltage:0,current:0})}
+}
+}
+
+// Pro EM 50 - Monofásico (1 canal + energía acumulada)
+if(d.type==='shellyproem50'){
+d.energyData=[];
+try{
+const r=await fetch(`http://${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'EM.GetStatus',params:{id:0}})});
+if(r.ok){
+const rd=await r.json();
+d.energyData.push({
+power:rd.result.act_power||0,
+voltage:rd.result.voltage||0,
+current:rd.result.current||0,
+pf:rd.result.pf||0,
+freq:rd.result.freq||0,
+energy:rd.result.total_act_energy||0
+});
+}else d.energyData.push({power:0,voltage:0,current:0,pf:0,freq:0,energy:0});
+}catch(e){d.energyData.push({power:0,voltage:0,current:0,pf:0,freq:0,energy:0})}
+// También leer el relay del EM50
+try{
+const rr=await fetch(`http://${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'Switch.GetStatus',params:{id:0}})});
+if(rr.ok){const rrd=await rr.json();if(d.relaysState[0]){d.relaysState[0].state=rrd.result.output;d.relaysState[0].power=rrd.result.apower||0}}
+}catch(e){}
+}
+
+// Wall Display - Sensores + relays
+if(d.type==='shellywalldisplay'){
+try{
+const t=await fetch(`http://${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'Temperature.GetStatus',params:{id:0}})});
+if(t.ok){const td=await t.json();d.sensorData=d.sensorData||{};d.sensorData.temperature=td.result.tC||0}
+}catch(e){}
+try{
+const hu=await fetch(`http://${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'Humidity.GetStatus',params:{id:0}})});
+if(hu.ok){const hd=await hu.json();d.sensorData=d.sensorData||{};d.sensorData.humidity=hd.result.rh||0}
+}catch(e){}
+for(let i=0;i<d.relays;i++){
+try{
+const r=await fetch(`http://${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'Switch.GetStatus',params:{id:i}})});
+if(r.ok){const rd=await r.json();if(d.relaysState[i]){d.relaysState[i].state=rd.result.output;d.relaysState[i].power=rd.result.apower||0}}
+}catch(e){}
+}
+}
+
+// Otros Plus/Pro - Solo relays
+if(d.type!=='shellypro3em'&&d.type!=='shellyproem50'&&d.type!=='shellywalldisplay'){
+for(let i=0;i<d.relays;i++){
+try{
+const r=await fetch(`http://${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'Switch.GetStatus',params:{id:i}})});
+if(r.ok){const rd=await r.json();if(d.relaysState[i]){d.relaysState[i].state=rd.result.output;d.relaysState[i].power=rd.result.apower||0}}
+}catch(e){}
+}
+}
+}else{
+const a=d.user?`${d.user}:${d.pass}@`:'';
+const resp=await fetch(`http://${a}${d.ip}/status`);
+if(resp.ok){
+const dt=await resp.json();
+if(dt.relays)dt.relays.forEach((r,i)=>{if(d.relaysState[i]){d.relaysState[i].state=r.ison;d.relaysState[i].power=r.power||0}});
+}
+}
+if(dot)dot.className='shelly-status-dot';
+if(st)st.textContent='En línea';
+saveDB();renderShellyDevices();
+}catch(e){
+if(dot)dot.className='shelly-status-dot off';
+if(st)st.textContent='Sin conexión';
+}
+}
 function deleteShellyDevice(id){if(!confirm('¿Eliminar?'))return;db.shelly=db.shelly.filter(d=>d.id!==id);saveDB();renderShellyDevices()}
 async function allShellyOn(){if(!confirm('¿Encender todos?'))return;for(const d of db.shelly)for(let i=0;i<d.relays;i++){await toggleShellyRelay(d.id,i);await new Promise(r=>setTimeout(r,300))}showNotification('🟢 Encendidos')}
 async function allShellyOff(){if(!confirm('¿Apagar todos?'))return;for(const d of db.shelly)for(let i=0;i<d.relays;i++){await toggleShellyRelay(d.id,i);await new Promise(r=>setTimeout(r,300))}showNotification('🔴 Apagados')}
