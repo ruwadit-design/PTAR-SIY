@@ -761,20 +761,33 @@ h+=`<div class="energy-phase"><div class="energy-phase-label">${ph}</div><div cl
 h+=`</div><div class="energy-total"><div class="energy-total-label">Potencia Total</div><div class="energy-total-value">${d.energyData.reduce((s,p)=>s+(p.power||0),0).toFixed(1)} W</div></div>`;
 }
 
-// Pro EM 50 - Monofásico con energía acumulada
+// Pro EM 50 - 2 canales de medición
 if(d.type==='shellyproem50'&&d.energyData&&d.energyData.length>0){
-const em=d.energyData[0];
 h+=`<div class="section-title info">⚡ Medición Monofásica (EM 50)</div>`;
+
+// Mostrar cada canal
+d.energyData.forEach((em,idx)=>{
+h+=`<div style="background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.2);border-radius:10px;padding:12px;margin:10px 0">`;
+h+=`<div style="font-size:0.9em;font-weight:600;color:#4ade80;margin-bottom:10px">📊 Canal EM${idx+1} (${idx})</div>`;
 h+=`<div class="energy-phases" style="grid-template-columns:repeat(3,1fr)">`;
 h+=`<div class="energy-phase"><div class="energy-phase-label">Potencia</div><div class="energy-phase-value">${em.power.toFixed(1)}</div><div class="energy-phase-unit">W</div></div>`;
 h+=`<div class="energy-phase"><div class="energy-phase-label">Voltaje</div><div class="energy-phase-value">${em.voltage.toFixed(1)}</div><div class="energy-phase-unit">V</div></div>`;
 h+=`<div class="energy-phase"><div class="energy-phase-label">Corriente</div><div class="energy-phase-value">${em.current.toFixed(2)}</div><div class="energy-phase-unit">A</div></div>`;
 h+=`</div>`;
+h+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px">`;
+h+=`<div style="text-align:center"><div style="font-size:.7em;opacity:.7">Factor Potencia</div><div style="font-size:1.1em;font-weight:700;color:#4ade80">${em.pf?em.pf.toFixed(2):'-'}</div></div>`;
+h+=`<div style="text-align:center"><div style="font-size:.7em;opacity:.7">Frecuencia</div><div style="font-size:1.1em;font-weight:700;color:#4ade80">${em.freq?em.freq.toFixed(1):'-'} Hz</div></div>`;
+h+=`<div style="text-align:center"><div style="font-size:.7em;opacity:.7">Energía</div><div style="font-size:1.1em;font-weight:700;color:#4ade80">${em.energy?em.energy.toFixed(2):'-'} kWh</div></div>`;
+h+=`</div></div>`;
+});
+
+// Total combinado
+const totalPower=d.energyData.reduce((s,e)=>s+(e.power||0),0);
+const totalEnergy=d.energyData.reduce((s,e)=>s+(e.energy||0),0);
 h+=`<div class="energy-total">`;
-h+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">`;
-h+=`<div><div style="font-size:.7em;opacity:.7">Factor Potencia</div><div style="font-size:1.2em;font-weight:700;color:#4ade80">${em.pf?em.pf.toFixed(2):'-'}</div></div>`;
-h+=`<div><div style="font-size:.7em;opacity:.7">Frecuencia</div><div style="font-size:1.2em;font-weight:700;color:#4ade80">${em.freq?em.freq.toFixed(1):'-'} Hz</div></div>`;
-h+=`<div><div style="font-size:.7em;opacity:.7">Energía Total</div><div style="font-size:1.2em;font-weight:700;color:#4ade80">${em.energy?em.energy.toFixed(2):'-'} kWh</div></div>`;
+h+=`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">`;
+h+=`<div style="text-align:center"><div style="font-size:.8em;opacity:.8">Potencia Total</div><div style="font-size:1.5em;font-weight:700;color:#4ade80">${totalPower.toFixed(1)} W</div></div>`;
+h+=`<div style="text-align:center"><div style="font-size:.8em;opacity:.8">Energía Total</div><div style="font-size:1.5em;font-weight:700;color:#4ade80">${totalEnergy.toFixed(2)} kWh</div></div>`;
 h+=`</div></div>`;
 }
 
@@ -824,27 +837,49 @@ else d.energyData.push({power:0,voltage:0,current:0})
 }
 }
 
-// Pro EM 50 - Monofásico (1 canal + energía acumulada)
+// Pro EM 50 - Monofásico con 2 canales de medición
 if(d.type==='shellyproem50'){
 d.energyData=[];
+// Leer canal 0 (EM1)
 try{
-const r=await fetch(`http://${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'EM.GetStatus',params:{id:0}})});
-if(r.ok){
-const rd=await r.json();
+const r0=await fetch(`http://${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'EM.GetStatus',params:{id:0}})});
+if(r0.ok){
+const rd0=await r0.json();
 d.energyData.push({
-power:rd.result.act_power||0,
-voltage:rd.result.voltage||0,
-current:rd.result.current||0,
-pf:rd.result.pf||0,
-freq:rd.result.freq||0,
-energy:rd.result.total_act_energy||0
+channel:0,
+power:rd0.result?.act_power||0,
+voltage:rd0.result?.voltage||0,
+current:rd0.result?.current||0,
+pf:rd0.result?.pf||0,
+freq:rd0.result?.freq||0,
+energy:rd0.result?.total_act_energy||0,
+apower:rd0.result?.apower||0
 });
-}else d.energyData.push({power:0,voltage:0,current:0,pf:0,freq:0,energy:0});
-}catch(e){d.energyData.push({power:0,voltage:0,current:0,pf:0,freq:0,energy:0})}
-// También leer el relay del EM50
+}else d.energyData.push({channel:0,power:0,voltage:0,current:0,pf:0,freq:0,energy:0,apower:0});
+}catch(e){d.energyData.push({channel:0,power:0,voltage:0,current:0,pf:0,freq:0,energy:0,apower:0})}
+
+// Leer canal 1 (EM2) - si existe
+try{
+const r1=await fetch(`http://${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'EM.GetStatus',params:{id:1}})});
+if(r1.ok){
+const rd1=await r1.json();
+d.energyData.push({
+channel:1,
+power:rd1.result?.act_power||0,
+voltage:rd1.result?.voltage||0,
+current:rd1.result?.current||0,
+pf:rd1.result?.pf||0,
+freq:rd1.result?.freq||0,
+energy:rd1.result?.total_act_energy||0,
+apower:rd1.result?.apower||0
+});
+}else d.energyData.push({channel:1,power:0,voltage:0,current:0,pf:0,freq:0,energy:0,apower:0});
+}catch(e){d.energyData.push({channel:1,power:0,voltage:0,current:0,pf:0,freq:0,energy:0,apower:0})}
+
+// Leer el relay
 try{
 const rr=await fetch(`http://${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'Switch.GetStatus',params:{id:0}})});
-if(rr.ok){const rrd=await rr.json();if(d.relaysState[0]){d.relaysState[0].state=rrd.result.output;d.relaysState[0].power=rrd.result.apower||0}}
+if(rr.ok){const rrd=await rr.json();if(d.relaysState[0]){d.relaysState[0].state=rrd.result?.output||false;d.relaysState[0].power=rrd.result?.apower||0}}
 }catch(e){}
 }
 
