@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PTAR SIY">
 <meta name="theme-color" content="#1a1a2e">
@@ -645,714 +646,1427 @@ async function preloadLogo() {
 }
 
 // ============ AUTH ============
-let currentUser=null;
-function getUsers(){try{return JSON.parse(localStorage.getItem('ptar_users'))||[]}catch(e){return[]}}
-function saveUsers(u){localStorage.setItem('ptar_users',JSON.stringify(u))}
-function getSession(){try{return JSON.parse(localStorage.getItem('ptar_session'))}catch(e){return null}}
-function saveSession(s){localStorage.setItem('ptar_session',JSON.stringify(s))}
-function clearSession(){localStorage.removeItem('ptar_session')}
-function showLogin(){document.getElementById('loginForm').style.display='block';document.getElementById('registerForm').style.display='none';document.getElementById('loginError').classList.remove('show')}
-function showRegister(){document.getElementById('loginForm').style.display='none';document.getElementById('registerForm').style.display='block';document.getElementById('registerError').classList.remove('show')}
-function doLogin(){const u=document.getElementById('loginUser').value.trim();const p=document.getElementById('loginPass').value;if(!u||!p){showLoginErr('⚠️ Usuario y contraseña requeridos');return}const users=getUsers();const f=users.find(x=>x.username===u&&x.password===p);if(!f){showLoginErr('❌ Credenciales incorrectas');return}currentUser=f;saveSession({userId:f.id,loginTime:new Date().toISOString()});showMainApp();showNotification(`✅ Bienvenido ${f.name}`)}
-function doRegister(){const n=document.getElementById('regName').value.trim();const u=document.getElementById('regUser').value.trim();const p=document.getElementById('regPass').value;const pc=document.getElementById('regPassConfirm').value;const r=document.getElementById('regRole').value;if(!n||!u||!p){showRegErr('⚠️ Completa todos los campos');return}if(p!==pc){showRegErr('❌ Contraseñas no coinciden');return}if(p.length<4){showRegErr('⚠️ Contraseña mínima 4 caracteres');return}const users=getUsers();if(users.find(x=>x.username===u)){showRegErr('❌ Usuario ya existe');return}const nu={id:Date.now(),name:n,username:u,password:p,role:r,createdAt:new Date().toISOString()};users.push(nu);saveUsers(users);currentUser=nu;saveSession({userId:nu.id,loginTime:new Date().toISOString()});showMainApp();showNotification(`✅ Cuenta creada`)}
-function doLogout(){if(!confirm('¿Cerrar sesión?'))return;currentUser=null;clearSession();document.getElementById('mainApp').classList.remove('active');document.getElementById('loginScreen').classList.remove('hidden');showLogin()}
-function showLoginErr(m){const e=document.getElementById('loginError');e.textContent=m;e.classList.add('show')}
-function showRegErr(m){const e=document.getElementById('registerError');e.textContent=m;e.classList.add('show')}
-function showMainApp(){document.getElementById('loginScreen').classList.add('hidden');document.getElementById('mainApp').classList.add('active');document.getElementById('currentUserName').textContent=currentUser.name;const rn={operador:'👷 Operador',supervisor:'👔 Supervisor',admin:'🛡️ Administrador'};document.getElementById('currentUserRole').textContent=rn[currentUser.role]||currentUser.role}
-function checkSession(){const s=getSession();if(!s)return false;const u=getUsers().find(x=>x.id===s.userId);if(!u)return false;currentUser=u;return true}
+let currentUser = null;
+
+function getUsers() {
+  try {
+    return JSON.parse(localStorage.getItem('ptar_users')) || [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveUsers(u) {
+  localStorage.setItem('ptar_users', JSON.stringify(u));
+}
+
+function getSession() {
+  try {
+    return JSON.parse(localStorage.getItem('ptar_session'));
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveSession(s) {
+  localStorage.setItem('ptar_session', JSON.stringify(s));
+}
+
+function clearSession() {
+  localStorage.removeItem('ptar_session');
+}
+
+function showLogin() {
+  document.getElementById('loginForm').style.display = 'block';
+  document.getElementById('registerForm').style.display = 'none';
+  document.getElementById('loginError').classList.remove('show');
+}
+
+function showRegister() {
+  document.getElementById('loginForm').style.display = 'none';
+  document.getElementById('registerForm').style.display = 'block';
+  document.getElementById('registerError').classList.remove('show');
+}
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if (!u || !p) {
+    showLoginErr('⚠️ Usuario y contraseña requeridos');
+    return;
+  }
+  const users = getUsers();
+  const f = users.find(x => x.username === u && x.password === p);
+  if (!f) {
+    showLoginErr('❌ Credenciales incorrectas');
+    return;
+  }
+  currentUser = f;
+  saveSession({ userId: f.id, loginTime: new Date().toISOString() });
+  showMainApp();
+  showNotification('✅ Bienvenido ' + f.name);
+}
+
+function doRegister() {
+  const n = document.getElementById('regName').value.trim();
+  const u = document.getElementById('regUser').value.trim();
+  const p = document.getElementById('regPass').value;
+  const pc = document.getElementById('regPassConfirm').value;
+  const r = document.getElementById('regRole').value;
+  if (!n || !u || !p) {
+    showRegErr('⚠️ Completa todos los campos');
+    return;
+  }
+  if (p !== pc) {
+    showRegErr('❌ Contraseñas no coinciden');
+    return;
+  }
+  if (p.length < 4) {
+    showRegErr('⚠️ Contraseña mínima 4 caracteres');
+    return;
+  }
+  const users = getUsers();
+  if (users.find(x => x.username === u)) {
+    showRegErr('❌ Usuario ya existe');
+    return;
+  }
+  const nu = {
+    id: Date.now(),
+    name: n,
+    username: u,
+    password: p,
+    role: r,
+    createdAt: new Date().toISOString()
+  };
+  users.push(nu);
+  saveUsers(users);
+  currentUser = nu;
+  saveSession({ userId: nu.id, loginTime: new Date().toISOString() });
+  showMainApp();
+  showNotification('✅ Cuenta creada');
+}
+
+function doLogout() {
+  if (!confirm('¿Cerrar sesión?')) return;
+  currentUser = null;
+  clearSession();
+  document.getElementById('mainApp').classList.remove('active');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  showLogin();
+}
+
+function showLoginErr(m) {
+  const e = document.getElementById('loginError');
+  e.textContent = m;
+  e.classList.add('show');
+}
+
+function showRegErr(m) {
+  const e = document.getElementById('registerError');
+  e.textContent = m;
+  e.classList.add('show');
+}
+
+function showMainApp() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('mainApp').classList.add('active');
+  document.getElementById('currentUserName').textContent = currentUser.name;
+  const rn = {
+    operador: '👷 Operador',
+    supervisor: '👔 Supervisor',
+    admin: '🛡️ Administrador'
+  };
+  document.getElementById('currentUserRole').textContent = rn[currentUser.role] || currentUser.role;
+}
+
+function checkSession() {
+  const s = getSession();
+  if (!s) return false;
+  const u = getUsers().find(x => x.id === s.userId);
+  if (!u) return false;
+  currentUser = u;
+  return true;
+}
 
 // ============ DATA ============
-const processes=[
-{id:1,number:"Proceso 1",title:"BioAmp al Depósito 1",icon:"🦠",operations:["Automatizada"],maintenance:["Mantenimiento de BioAmp","Llenado de bacterias","Corrección error BioAmp","Limpieza de basura depósito 🛅"]},
-{id:2,number:"Proceso 2",title:"Depósito 1 - Separador - Depósito 2",icon:"⚙️",operations:["Transferencia depósito 1 → 2","Transferencia depósito 2 → proceso 3"],maintenance:["Limpieza trampa de sólidos","Limpieza lodo del separador","Limpieza lodo depósito 2"]},
-{id:3,number:"Proceso 3",title:"Sedimentadores",icon:"🔽",operations:["Transferencia sedimentadores → depósito 3"],maintenance:["Drenado de lodos"]},
-{id:4,number:"Proceso 4",title:"Filtración Primaria",icon:"🔬",operations:[],maintenance:["Retrolavado filtros arena","Cambio de arena","Limpieza filtros membrana","Recarga pastillas cloro","Limpieza piso filtros","Limpieza filtro bomba","Mantenimiento depósito 3"]},
-{id:5,number:"Proceso 5",title:"Filtración Secundaria UV",icon:"💡",operations:["Transferencia depósito 3 → proceso 6"],maintenance:["Retrolavado filtros","Limpieza filtros membrana","Limpieza Pichincha","Limpieza filtro bomba","Sustitución lámpara UV"]},
-{id:6,number:"Proceso 6",title:"Disposición Final",icon:"💧",operations:["Llenado tanque blanco"],maintenance:["Limpieza hojas y algas","Limpieza lodos alberca","Limpieza tanque blanco"]},
-{id:7,number:"Proceso 7",title:"Lodos al Lecho de Secado",icon:"🏜️",operations:[],maintenance:["Limpieza depósito de lodos"]},
-{id:8,number:"Actividades Complementarias",title:"Mantenimiento General",icon:"🧹",operations:[],maintenance:["Mantenimiento áreas verdes","Sacado de basura","Limpieza de baño","Limpieza de bodega","Limpieza de bodeguita","Limpieza de tinaco"]}
+const processes = [
+  { id: 1, number: "Proceso 1", title: "BioAmp al Depósito 1", icon: "🦠", operations: ["Automatizada"], maintenance: ["Mantenimiento de BioAmp", "Llenado de bacterias", "Corrección error BioAmp", "Limpieza de basura depósito 🛅"] },
+  { id: 2, number: "Proceso 2", title: "Depósito 1 - Separador - Depósito 2", icon: "⚙️", operations: ["Transferencia depósito 1 → 2", "Transferencia depósito 2 → proceso 3"], maintenance: ["Limpieza trampa de sólidos", "Limpieza lodo del separador", "Limpieza lodo depósito 2"] },
+  { id: 3, number: "Proceso 3", title: "Sedimentadores", icon: "🔽", operations: ["Transferencia sedimentadores → depósito 3"], maintenance: ["Drenado de lodos"] },
+  { id: 4, number: "Proceso 4", title: "Filtración Primaria", icon: "🔬", operations: [], maintenance: ["Retrolavado filtros arena", "Cambio de arena", "Limpieza filtros membrana", "Recarga pastillas cloro", "Limpieza piso filtros", "Limpieza filtro bomba", "Mantenimiento depósito 3"] },
+  { id: 5, number: "Proceso 5", title: "Filtración Secundaria UV", icon: "💡", operations: ["Transferencia depósito 3 → proceso 6"], maintenance: ["Retrolavado filtros", "Limpieza filtros membrana", "Limpieza Pichincha", "Limpieza filtro bomba", "Sustitución lámpara UV"] },
+  { id: 6, number: "Proceso 6", title: "Disposición Final", icon: "💧", operations: ["Llenado tanque blanco"], maintenance: ["Limpieza hojas y algas", "Limpieza lodos alberca", "Limpieza tanque blanco"] },
+  { id: 7, number: "Proceso 7", title: "Lodos al Lecho de Secado", icon: "🏜️", operations: [], maintenance: ["Limpieza depósito de lodos"] },
+  { id: 8, number: "Actividades Complementarias", title: "Mantenimiento General", icon: "🧹", operations: [], maintenance: ["Mantenimiento áreas verdes", "Sacado de basura", "Limpieza de baño", "Limpieza de bodega", "Limpieza de bodeguita", "Limpieza de tinaco"] }
 ];
-const insumos=[
-{id:1,text:"Solicitud de bacterias",note:"⚠️ Queda sólo 1 bote"},
-{id:2,text:"Solicitud de filtro de membrana",note:"Código 012-014-D-002 — Panda o equivalente"},
-{id:3,text:"Solicitud de pastillas de cloro",note:"⚠️ Queda 1 cubeta"},
-{id:4,text:"Solicitud de o-ring tapa filtros cloro",note:""},
-{id:5,text:"Solicitud de o-ring tapa filtros membrana",note:""},
-{id:6,text:"Solicitud de tornillo desahogo presión",note:"Tapa filtro membrana/cloro"},
-{id:7,text:"Solicitud de arena sílica",note:"Malla 20-30"},
-{id:8,text:"Solicitud de repuesto lámpara UV",note:""},
-{id:9,text:"Solicitud de detergente en polvo",note:""},
-{id:10,text:"Solicitud de papel de baño",note:""},
-{id:11,text:"Solicitud de bolsas jumbo",note:""},
-{id:12,text:"Solicitud de bolsas bote baño",note:"De 12 galones"},
-{id:13,text:"Solicitud de pinol",note:""},
-{id:14,text:"Solicitud de escoba",note:""},
-{id:15,text:"Solicitud de escurridor",note:""},
-{id:16,text:"Solicitud de recogedor",note:""},
-{id:17,text:"Solicitud de araña",note:""},
-{id:18,text:"Solicitud de jabón para manos",note:"1 galón"},
-{id:19,text:"Solicitud de cloro líquido baño",note:""},
-{id:20,text:"Solicitud de pastillas aroma taza",note:""},
-{id:21,text:"Solicitud de Gatorade en polvo",note:""}
+
+const insumos = [
+  { id: 1, text: "Solicitud de bacterias", note: "⚠️ Queda sólo 1 bote" },
+  { id: 2, text: "Solicitud de filtro de membrana", note: "Código 012-014-D-002 — Panda o equivalente" },
+  { id: 3, text: "Solicitud de pastillas de cloro", note: "⚠️ Queda 1 cubeta" },
+  { id: 4, text: "Solicitud de o-ring tapa filtros cloro", note: "" },
+  { id: 5, text: "Solicitud de o-ring tapa filtros membrana", note: "" },
+  { id: 6, text: "Solicitud de tornillo desahogo presión", note: "Tapa filtro membrana/cloro" },
+  { id: 7, text: "Solicitud de arena sílica", note: "Malla 20-30" },
+  { id: 8, text: "Solicitud de repuesto lámpara UV", note: "" },
+  { id: 9, text: "Solicitud de detergente en polvo", note: "" },
+  { id: 10, text: "Solicitud de papel de baño", note: "" },
+  { id: 11, text: "Solicitud de bolsas jumbo", note: "" },
+  { id: 12, text: "Solicitud de bolsas bote baño", note: "De 12 galones" },
+  { id: 13, text: "Solicitud de pinol", note: "" },
+  { id: 14, text: "Solicitud de escoba", note: "" },
+  { id: 15, text: "Solicitud de escurridor", note: "" },
+  { id: 16, text: "Solicitud de recogedor", note: "" },
+  { id: 17, text: "Solicitud de araña", note: "" },
+  { id: 18, text: "Solicitud de jabón para manos", note: "1 galón" },
+  { id: 19, text: "Solicitud de cloro líquido baño", note: "" },
+  { id: 20, text: "Solicitud de pastillas aroma taza", note: "" },
+  { id: 21, text: "Solicitud de Gatorade en polvo", note: "" }
 ];
-const LIMITS={pH:{min:6.5,max:8.5},OD:{min:2},Temp:{max:40},Cond:{max:2500},SS:{max:120},DBO:{max:120},DQO:{max:200}};
-let activityLog=[],opCount=0,mantCount=0,selectedInsumos=new Set();
-let db={caudales:[],parametros:[],unidades:{reactor:'ok',clar1:'ok',clar2:'ok',lodos:'ok'},niveles:{1:50,2:50,3:50,B:50},dosificaciones:[],mantenimientos:[],inventario:[],quimicos:[],energia:[],reportes:[],shelly:[],shellyLog:[]};
-function saveDB(){try{localStorage.setItem('ptar_db',JSON.stringify(db))}catch(e){}}
-function loadDB(){try{const d=localStorage.getItem('ptar_db');if(d)db=JSON.parse(d)}catch(e){}}
 
-function updateClock(){const n=new Date();document.getElementById('clock').textContent=`${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;const ds=n.toLocaleDateString('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric'});document.getElementById('dateDisplay').textContent=ds.charAt(0).toUpperCase()+ds.slice(1)}
-setInterval(updateClock,1000);updateClock();
+const LIMITS = { pH: { min: 6.5, max: 8.5 }, OD: { min: 2 }, Temp: { max: 40 }, Cond: { max: 2500 }, SS: { max: 120 }, DBO: { max: 120 }, DQO: { max: 200 } };
+let activityLog = [], opCount = 0, mantCount = 0, selectedInsumos = new Set();
+let db = { caudales: [], parametros: [], unidades: { reactor: 'ok', clar1: 'ok', clar2: 'ok', lodos: 'ok' }, niveles: { 1: 50, 2: 50, 3: 50, B: 50 }, dosificaciones: [], mantenimientos: [], inventario: [], quimicos: [], energia: [], reportes: [], shelly: [], shellyLog: [] };
 
-function showModule(id,btn){document.querySelectorAll('.module').forEach(m=>m.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById('mod-'+id).classList.add('active');if(btn)btn.classList.add('active')}
-function toggleCard(el){el.parentElement.classList.toggle('active')}
-function toggleCardById(id){document.getElementById(id).classList.toggle('active')}
+function saveDB() {
+  try {
+    localStorage.setItem('ptar_db', JSON.stringify(db));
+  } catch (e) {}
+}
 
-// ============ SHELLY (CORREGIDO CON PROXY CORS) ============
+function loadDB() {
+  try {
+    const d = localStorage.getItem('ptar_db');
+    if (d) db = JSON.parse(d);
+  } catch (e) {}
+}
+
+function updateClock() {
+  const n = new Date();
+  document.getElementById('clock').textContent = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0') + ':' + String(n.getSeconds()).padStart(2, '0');
+  const ds = n.toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  document.getElementById('dateDisplay').textContent = ds.charAt(0).toUpperCase() + ds.slice(1);
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+function showModule(id, btn) {
+  document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('mod-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function toggleCard(el) {
+  el.parentElement.classList.toggle('active');
+}
+
+function toggleCardById(id) {
+  document.getElementById(id).classList.toggle('active');
+}
+
+// ============ SHELLY ============
 const PROXY_URL = 'http://localhost:8081';
 
-function autoSetRelays(){
-const tipo=document.getElementById('shellyType').value;
-const relaysInput=document.getElementById('shellyRelays');
-const mapa={
-'shelly1':1,'shelly1pm':1,'shelly25':2,
-'shellyplus1':1,'shellyplus1pm':1,'shellyplus2pm':2,
-'shellypro1':1,'shellypro2':2,'shellypro3':3,'shellypro4pm':4,
-'shellyproem50':1,'shellypro3em':0,'shellywalldisplay':2
-};
-relaysInput.value=mapa[tipo]!==undefined?mapa[tipo]:1;
+function autoSetRelays() {
+  const tipo = document.getElementById('shellyType').value;
+  const relaysInput = document.getElementById('shellyRelays');
+  const mapa = {
+    'shelly1': 1, 'shelly1pm': 1, 'shelly25': 2,
+    'shellyplus1': 1, 'shellyplus1pm': 1, 'shellyplus2pm': 2,
+    'shellypro1': 1, 'shellypro2': 2, 'shellypro3': 3, 'shellypro4pm': 4,
+    'shellyproem50': 1, 'shellypro3em': 0, 'shellywalldisplay': 2
+  };
+  relaysInput.value = mapa[tipo] !== undefined ? mapa[tipo] : 1;
 }
 
-function addShellyDevice(){
-const n=document.getElementById('shellyName').value.trim();
-const ip=document.getElementById('shellyIP').value.trim();
-const t=document.getElementById('shellyType').value;
-const r=parseInt(document.getElementById('shellyRelays').value)||0;
-const u=document.getElementById('shellyUser').value.trim();
-const p=document.getElementById('shellyPass').value;
-if(!n||!ip){showNotification('⚠️ Nombre e IP requeridos');return}
-if(!/^(\d{1,3}\.){3}\d{1,3}$/.test(ip)){showNotification('⚠️ IP inválida');return}
-const d={id:Date.now(),name:n,ip,type:t,relays:r,user:u,pass:p,createdAt:new Date().toISOString(),relaysState:[],energyData:null,sensorData:null};
-for(let i=0;i<r;i++)d.relaysState.push({id:i,name:`Relay ${i+1}`,state:false,power:0});
-db.shelly.push(d);saveDB();
-document.getElementById('shellyName').value='';
-document.getElementById('shellyIP').value='';
-document.getElementById('shellyUser').value='';
-document.getElementById('shellyPass').value='';
-showNotification('✅ Dispositivo agregado');
-renderShellyDevices();
-setTimeout(()=>refreshShellyDevice(d.id),500);
+function addShellyDevice() {
+  const n = document.getElementById('shellyName').value.trim();
+  const ip = document.getElementById('shellyIP').value.trim();
+  const t = document.getElementById('shellyType').value;
+  const r = parseInt(document.getElementById('shellyRelays').value) || 0;
+  const u = document.getElementById('shellyUser').value.trim();
+  const p = document.getElementById('shellyPass').value;
+  if (!n || !ip) {
+    showNotification('⚠️ Nombre e IP requeridos');
+    return;
+  }
+  if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(ip)) {
+    showNotification('⚠️ IP inválida');
+    return;
+  }
+  const d = {
+    id: Date.now(),
+    name: n,
+    ip: ip,
+    type: t,
+    relays: r,
+    user: u,
+    pass: p,
+    createdAt: new Date().toISOString(),
+    relaysState: [],
+    energyData: null,
+    sensorData: null
+  };
+  for (let i = 0; i < r; i++) {
+    d.relaysState.push({ id: i, name: 'Relay ' + (i + 1), state: false, power: 0 });
+  }
+  db.shelly.push(d);
+  saveDB();
+  document.getElementById('shellyName').value = '';
+  document.getElementById('shellyIP').value = '';
+  document.getElementById('shellyUser').value = '';
+  document.getElementById('shellyPass').value = '';
+  showNotification('✅ Dispositivo agregado');
+  renderShellyDevices();
+  setTimeout(function() { refreshShellyDevice(d.id); }, 500);
 }
 
-function renderShellyDevices(){
-const c=document.getElementById('shellyDevicesList');
-if(db.shelly.length===0){c.innerHTML='<div class="alert alert-info">ℹ️ Sin dispositivos.</div>';return}
-c.innerHTML=db.shelly.map(d=>{
-let h=`<div class="shelly-device online" id="shelly-dev-${d.id}"><div class="shelly-header"><div><div class="shelly-name">${d.name}</div><div class="shelly-ip">${d.ip} • ${d.type}</div></div><div class="shelly-status"><div class="shelly-status-dot" id="shelly-dot-${d.id}"></div><span id="shelly-status-text-${d.id}">Verificando...</span></div></div>`;
+function renderShellyDevices() {
+  const c = document.getElementById('shellyDevicesList');
+  if (db.shelly.length === 0) {
+    c.innerHTML = '<div class="alert alert-info">ℹ️ Sin dispositivos.</div>';
+    return;
+  }
+  c.innerHTML = db.shelly.map(function(d) {
+    let h = '<div class="shelly-device online" id="shelly-dev-' + d.id + '"><div class="shelly-header"><div><div class="shelly-name">' + d.name + '</div><div class="shelly-ip">' + d.ip + ' • ' + d.type + '</div></div><div class="shelly-status"><div class="shelly-status-dot" id="shelly-dot-' + d.id + '"></div><span id="shelly-status-text-' + d.id + '">Verificando...</span></div></div>';
 
-if(d.type==='shellypro3em'&&d.energyData){
-h+=`<div class="section-title info">⚡ Medición Trifásica</div><div class="energy-phases">`;
-['L1','L2','L3'].forEach((ph,i)=>{
-const dt=d.energyData[i]||{power:0,voltage:0,current:0};
-h+=`<div class="energy-phase"><div class="energy-phase-label">${ph}</div><div class="energy-phase-value">${dt.power.toFixed(1)}</div><div class="energy-phase-unit">W</div><div style="font-size:.7em;opacity:.6;margin-top:4px">${dt.voltage.toFixed(0)}V | ${dt.current.toFixed(2)}A</div></div>`;
-});
-h+=`</div><div class="energy-total"><div class="energy-total-label">Potencia Total</div><div class="energy-total-value">${d.energyData.reduce((s,p)=>s+(p.power||0),0).toFixed(1)} W</div></div>`;
-}
+    if (d.type === 'shellypro3em' && d.energyData) {
+      h += '<div class="section-title info">⚡ Medición Trifásica</div><div class="energy-phases">';
+      ['L1', 'L2', 'L3'].forEach(function(ph, i) {
+        const dt = d.energyData[i] || { power: 0, voltage: 0, current: 0 };
+        h += '<div class="energy-phase"><div class="energy-phase-label">' + ph + '</div><div class="energy-phase-value">' + dt.power.toFixed(1) + '</div><div class="energy-phase-unit">W</div><div style="font-size:.7em;opacity:.6;margin-top:4px">' + dt.voltage.toFixed(0) + 'V | ' + dt.current.toFixed(2) + 'A</div></div>';
+      });
+      h += '</div><div class="energy-total"><div class="energy-total-label">Potencia Total</div><div class="energy-total-value">' + d.energyData.reduce(function(s, p) { return s + (p.power || 0); }, 0).toFixed(1) + ' W</div></div>';
+    }
 
-if(d.type==='shellyproem50'&&d.energyData&&d.energyData.length>0){
-h+=`<div class="section-title info">⚡ Medición Monofásica (EM 50)</div>`;
-d.energyData.forEach((em,idx)=>{
-h+=`<div style="background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.2);border-radius:10px;padding:12px;margin:10px 0">`;
-h+=`<div style="font-size:0.9em;font-weight:600;color:#4ade80;margin-bottom:10px">📊 Canal EM${idx+1} (${idx})</div>`;
-h+=`<div class="energy-phases" style="grid-template-columns:repeat(3,1fr)">`;
-h+=`<div class="energy-phase"><div class="energy-phase-label">Potencia</div><div class="energy-phase-value">${em.power.toFixed(1)}</div><div class="energy-phase-unit">W</div></div>`;
-h+=`<div class="energy-phase"><div class="energy-phase-label">Voltaje</div><div class="energy-phase-value">${em.voltage.toFixed(1)}</div><div class="energy-phase-unit">V</div></div>`;
-h+=`<div class="energy-phase"><div class="energy-phase-label">Corriente</div><div class="energy-phase-value">${em.current.toFixed(2)}</div><div class="energy-phase-unit">A</div></div>`;
-h+=`</div>`;
-h+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px">`;
-h+=`<div style="text-align:center"><div style="font-size:.7em;opacity:.7">Factor Potencia</div><div style="font-size:1.1em;font-weight:700;color:#4ade80">${em.pf?em.pf.toFixed(2):'-'}</div></div>`;
-h+=`<div style="text-align:center"><div style="font-size:.7em;opacity:.7">Frecuencia</div><div style="font-size:1.1em;font-weight:700;color:#4ade80">${em.freq?em.freq.toFixed(1):'-'} Hz</div></div>`;
-h+=`<div style="text-align:center"><div style="font-size:.7em;opacity:.7">Energía</div><div style="font-size:1.1em;font-weight:700;color:#4ade80">${em.energy?em.energy.toFixed(2):'-'} kWh</div></div>`;
-h+=`</div></div>`;
-});
-const totalPower=d.energyData.reduce((s,e)=>s+(e.power||0),0);
-const totalEnergy=d.energyData.reduce((s,e)=>s+(e.energy||0),0);
-h+=`<div class="energy-total">`;
-h+=`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">`;
-h+=`<div style="text-align:center"><div style="font-size:.8em;opacity:.8">Potencia Total</div><div style="font-size:1.5em;font-weight:700;color:#4ade80">${totalPower.toFixed(1)} W</div></div>`;
-h+=`<div style="text-align:center"><div style="font-size:.8em;opacity:.8">Energía Total</div><div style="font-size:1.5em;font-weight:700;color:#4ade80">${totalEnergy.toFixed(2)} kWh</div></div>`;
-h+=`</div></div>`;
-}
+    if (d.type === 'shellyproem50' && d.energyData && d.energyData.length > 0) {
+      h += '<div class="section-title info">⚡ Medición Monofásica (EM 50)</div>';
+      d.energyData.forEach(function(em, idx) {
+        h += '<div style="background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.2);border-radius:10px;padding:12px;margin:10px 0">';
+        h += '<div style="font-size:0.9em;font-weight:600;color:#4ade80;margin-bottom:10px">📊 Canal EM' + (idx + 1) + ' (' + idx + ')</div>';
+        h += '<div class="energy-phases" style="grid-template-columns:repeat(3,1fr)">';
+        h += '<div class="energy-phase"><div class="energy-phase-label">Potencia</div><div class="energy-phase-value">' + em.power.toFixed(1) + '</div><div class="energy-phase-unit">W</div></div>';
+        h += '<div class="energy-phase"><div class="energy-phase-label">Voltaje</div><div class="energy-phase-value">' + em.voltage.toFixed(1) + '</div><div class="energy-phase-unit">V</div></div>';
+        h += '<div class="energy-phase"><div class="energy-phase-label">Corriente</div><div class="energy-phase-value">' + em.current.toFixed(2) + '</div><div class="energy-phase-unit">A</div></div>';
+        h += '</div>';
+        h += '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px">';
+        h += '<div style="text-align:center"><div style="font-size:.7em;opacity:.7">Factor Potencia</div><div style="font-size:1.1em;font-weight:700;color:#4ade80">' + (em.pf ? em.pf.toFixed(2) : '-') + '</div></div>';
+        h += '<div style="text-align:center"><div style="font-size:.7em;opacity:.7">Frecuencia</div><div style="font-size:1.1em;font-weight:700;color:#4ade80">' + (em.freq ? em.freq.toFixed(1) : '-') + ' Hz</div></div>';
+        h += '<div style="text-align:center"><div style="font-size:.7em;opacity:.7">Energía</div><div style="font-size:1.1em;font-weight:700;color:#4ade80">' + (em.energy ? em.energy.toFixed(2) : '-') + ' kWh</div></div>';
+        h += '</div></div>';
+      });
+      const totalPower = d.energyData.reduce(function(s, e) { return s + (e.power || 0); }, 0);
+      const totalEnergy = d.energyData.reduce(function(s, e) { return s + (e.energy || 0); }, 0);
+      h += '<div class="energy-total">';
+      h += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">';
+      h += '<div style="text-align:center"><div style="font-size:.8em;opacity:.8">Potencia Total</div><div style="font-size:1.5em;font-weight:700;color:#4ade80">' + totalPower.toFixed(1) + ' W</div></div>';
+      h += '<div style="text-align:center"><div style="font-size:.8em;opacity:.8">Energía Total</div><div style="font-size:1.5em;font-weight:700;color:#4ade80">' + totalEnergy.toFixed(2) + ' kWh</div></div>';
+      h += '</div></div>';
+    }
 
-if(d.type==='shellywalldisplay'&&d.sensorData){
-h+=`<div class="section-title info">🌡️ Sensores</div><div class="sensor-grid">`;
-if(d.sensorData.temperature!==undefined)h+=`<div class="sensor-item"><div class="sensor-icon">🌡️</div><div class="sensor-value">${d.sensorData.temperature.toFixed(1)}°C</div><div class="sensor-label">Temp</div></div>`;
-if(d.sensorData.humidity!==undefined)h+=`<div class="sensor-item"><div class="sensor-icon">💧</div><div class="sensor-value">${d.sensorData.humidity.toFixed(1)}%</div><div class="sensor-label">Humedad</div></div>`;
-h+=`</div>`;
-}
+    if (d.type === 'shellywalldisplay' && d.sensorData) {
+      h += '<div class="section-title info">🌡️ Sensores</div><div class="sensor-grid">';
+      if (d.sensorData.temperature !== undefined) h += '<div class="sensor-item"><div class="sensor-icon">🌡️</div><div class="sensor-value">' + d.sensorData.temperature.toFixed(1) + '°C</div><div class="sensor-label">Temp</div></div>';
+      if (d.sensorData.humidity !== undefined) h += '<div class="sensor-item"><div class="sensor-icon">💧</div><div class="sensor-value">' + d.sensorData.humidity.toFixed(1) + '%</div><div class="sensor-label">Humedad</div></div>';
+      h += '</div>';
+    }
 
-if(d.relays>0){
-h+=`<div class="shelly-relays">`;
-d.relaysState.forEach((r,i)=>{
-h+=`<div class="shelly-relay ${r.state?'on':'off'}"><div class="shelly-relay-name">${r.name}</div><button class="shelly-toggle ${r.state?'on':'off'}" onclick="toggleShellyRelay(${d.id},${i})"></button>${r.power>0?`<div class="shelly-power">⚡ ${r.power.toFixed(1)}W</div>`:''}</div>`;
-});
-h+=`</div>`;
-}
+    if (d.relays > 0) {
+      h += '<div class="shelly-relays">';
+      d.relaysState.forEach(function(r, i) {
+        h += '<div class="shelly-relay ' + (r.state ? 'on' : 'off') + '"><div class="shelly-relay-name">' + r.name + '</div><button class="shelly-toggle ' + (r.state ? 'on' : 'off') + '" onclick="toggleShellyRelay(' + d.id + ',' + i + ')"></button>' + (r.power > 0 ? '<div class="shelly-power">⚡ ' + r.power.toFixed(1) + 'W</div>' : '') + '</div>';
+      });
+      h += '</div>';
+    }
 
-h+=`<div class="shelly-actions"><button class="shelly-btn-refresh" onclick="refreshShellyDevice(${d.id})">🔄</button><button class="shelly-btn-delete" onclick="deleteShellyDevice(${d.id})">🗑️</button></div></div>`;
-return h;
-}).join('');
-}
-
-async function toggleShellyRelay(id,ri){
-const d=db.shelly.find(x=>x.id===id);
-if(!d)return;
-const r=d.relaysState[ri];
-const ns=!r.state;
-const dot=document.getElementById(`shelly-dot-${id}`);
-if(dot)dot.className='shelly-status-dot loading';
-try{
-let ok=false;
-const isPlus=d.type.includes('plus')||d.type.includes('pro')||d.type==='shellywalldisplay';
-if(isPlus){
-const h={'Content-Type':'application/json'};
-if(d.user)h['Authorization']='Basic '+btoa(d.user+':'+d.pass);
-const resp=await fetch(`${PROXY_URL}/shelly/${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'Switch.Set',params:{id:ri,turn:ns}})});
-if(resp.ok){const dt=await resp.json();ok=dt.result!==undefined}
-}else{
-const a=d.user?`${d.user}:${d.pass}@`:'';
-const resp=await fetch(`${PROXY_URL}/shelly/${d.ip}/relay/${ri}?turn=${ns?'on':'off'}`);
-ok=resp.ok;
-}
-if(ok){r.state=ns;saveDB();logShelly(d.name,r.name,ns?'ON':'OFF','✅')}
-else{logShelly(d.name,r.name,ns?'ON':'OFF','❌')}
-}catch(e){logShelly(d.name,r.name,ns?'ON':'OFF','❌')}
-renderShellyDevices();
+    h += '<div class="shelly-actions"><button class="shelly-btn-refresh" onclick="refreshShellyDevice(' + d.id + ')">🔄</button><button class="shelly-btn-delete" onclick="deleteShellyDevice(' + d.id + ')">🗑️</button></div></div>';
+    return h;
+  }).join('');
 }
 
-async function refreshShellyDevice(id){
-const d=db.shelly.find(x=>x.id===id);
-if(!d)return;
-const dot=document.getElementById(`shelly-dot-${id}`);
-const st=document.getElementById(`shelly-status-text-${id}`);
-if(dot)dot.className='shelly-status-dot loading';
-if(st)st.textContent='Conectando...';
-try{
-const isPlus=d.type.includes('plus')||d.type.includes('pro')||d.type==='shellywalldisplay';
-if(isPlus){
-const h={'Content-Type':'application/json'};
-if(d.user)h['Authorization']='Basic '+btoa(d.user+':'+d.pass);
-
-if(d.type==='shellypro3em'){
-d.energyData=[];
-for(let i=0;i<3;i++){
-try{
-const r=await fetch(`${PROXY_URL}/shelly/${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'EM.GetStatus',params:{id:i}})});
-if(r.ok){const rd=await r.json();d.energyData.push({power:rd.result.act_power||0,voltage:rd.result.voltage||0,current:rd.result.current||0})}
-else d.energyData.push({power:0,voltage:0,current:0})
-}catch(e){d.energyData.push({power:0,voltage:0,current:0})}
-}
-}
-
-if(d.type==='shellyproem50'){
-d.energyData=[];
-try{
-const r0=await fetch(`${PROXY_URL}/shelly/${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'EM.GetStatus',params:{id:0}})});
-if(r0.ok){
-const rd0=await r0.json();
-d.energyData.push({
-channel:0,
-power:rd0.result?.act_power||0,
-voltage:rd0.result?.voltage||0,
-current:rd0.result?.current||0,
-pf:rd0.result?.pf||0,
-freq:rd0.result?.freq||0,
-energy:rd0.result?.total_act_energy||0,
-apower:rd0.result?.apower||0
-});
-}else d.energyData.push({channel:0,power:0,voltage:0,current:0,pf:0,freq:0,energy:0,apower:0});
-}catch(e){d.energyData.push({channel:0,power:0,voltage:0,current:0,pf:0,freq:0,energy:0,apower:0})}
-
-try{
-const r1=await fetch(`${PROXY_URL}/shelly/${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'EM.GetStatus',params:{id:1}})});
-if(r1.ok){
-const rd1=await r1.json();
-d.energyData.push({
-channel:1,
-power:rd1.result?.act_power||0,
-voltage:rd1.result?.voltage||0,
-current:rd1.result?.current||0,
-pf:rd1.result?.pf||0,
-freq:rd1.result?.freq||0,
-energy:rd1.result?.total_act_energy||0,
-apower:rd1.result?.apower||0
-});
-}else d.energyData.push({channel:1,power:0,voltage:0,current:0,pf:0,freq:0,energy:0,apower:0});
-}catch(e){d.energyData.push({channel:1,power:0,voltage:0,current:0,pf:0,freq:0,energy:0,apower:0})}
-
-try{
-const rr=await fetch(`${PROXY_URL}/shelly/${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'Switch.GetStatus',params:{id:0}})});
-if(rr.ok){const rrd=await rr.json();if(d.relaysState[0]){d.relaysState[0].state=rrd.result?.output||false;d.relaysState[0].power=rrd.result?.apower||0}}
-}catch(e){}
+async function toggleShellyRelay(id, ri) {
+  const d = db.shelly.find(function(x) { return x.id === id; });
+  if (!d) return;
+  const r = d.relaysState[ri];
+  const ns = !r.state;
+  const dot = document.getElementById('shelly-dot-' + id);
+  if (dot) dot.className = 'shelly-status-dot loading';
+  try {
+    let ok = false;
+    const isPlus = d.type.indexOf('plus') !== -1 || d.type.indexOf('pro') !== -1 || d.type === 'shellywalldisplay';
+    if (isPlus) {
+      const h = { 'Content-Type': 'application/json' };
+      if (d.user) h['Authorization'] = 'Basic ' + btoa(d.user + ':' + d.pass);
+      const resp = await fetch(PROXY_URL + '/shelly/' + d.ip + '/rpc', { method: 'POST', headers: h, body: JSON.stringify({ id: 1, method: 'Switch.Set', params: { id: ri, turn: ns } }) });
+      if (resp.ok) {
+        const dt = await resp.json();
+        ok = dt.result !== undefined;
+      }
+    } else {
+      const a = d.user ? d.user + ':' + d.pass + '@' : '';
+      const resp = await fetch(PROXY_URL + '/shelly/' + d.ip + '/relay/' + ri + '?turn=' + (ns ? 'on' : 'off'));
+      ok = resp.ok;
+    }
+    if (ok) {
+      r.state = ns;
+      saveDB();
+      logShelly(d.name, r.name, ns ? 'ON' : 'OFF', '✅');
+    } else {
+      logShelly(d.name, r.name, ns ? 'ON' : 'OFF', '❌');
+    }
+  } catch (e) {
+    logShelly(d.name, r.name, ns ? 'ON' : 'OFF', '❌');
+  }
+  renderShellyDevices();
 }
 
-if(d.type==='shellywalldisplay'){
-try{
-const t=await fetch(`${PROXY_URL}/shelly/${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'Temperature.GetStatus',params:{id:0}})});
-if(t.ok){const td=await t.json();d.sensorData=d.sensorData||{};d.sensorData.temperature=td.result.tC||0}
-}catch(e){}
-try{
-const hu=await fetch(`${PROXY_URL}/shelly/${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'Humidity.GetStatus',params:{id:0}})});
-if(hu.ok){const hd=await hu.json();d.sensorData=d.sensorData||{};d.sensorData.humidity=hd.result.rh||0}
-}catch(e){}
-for(let i=0;i<d.relays;i++){
-try{
-const r=await fetch(`${PROXY_URL}/shelly/${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'Switch.GetStatus',params:{id:i}})});
-if(r.ok){const rd=await r.json();if(d.relaysState[i]){d.relaysState[i].state=rd.result.output;d.relaysState[i].power=rd.result.apower||0}}
-}catch(e){}
-}
+async function refreshShellyDevice(id) {
+  const d = db.shelly.find(function(x) { return x.id === id; });
+  if (!d) return;
+  const dot = document.getElementById('shelly-dot-' + id);
+  const st = document.getElementById('shelly-status-text-' + id);
+  if (dot) dot.className = 'shelly-status-dot loading';
+  if (st) st.textContent = 'Conectando...';
+  try {
+    const isPlus = d.type.indexOf('plus') !== -1 || d.type.indexOf('pro') !== -1 || d.type === 'shellywalldisplay';
+    if (isPlus) {
+      const h = { 'Content-Type': 'application/json' };
+      if (d.user) h['Authorization'] = 'Basic ' + btoa(d.user + ':' + d.pass);
+
+      if (d.type === 'shellypro3em') {
+        d.energyData = [];
+        for (let i = 0; i < 3; i++) {
+          try {
+            const r = await fetch(PROXY_URL + '/shelly/' + d.ip + '/rpc', { method: 'POST', headers: h, body: JSON.stringify({ id: 1, method: 'EM.GetStatus', params: { id: i } }) });
+            if (r.ok) {
+              const rd = await r.json();
+              d.energyData.push({ power: rd.result.act_power || 0, voltage: rd.result.voltage || 0, current: rd.result.current || 0 });
+            } else {
+              d.energyData.push({ power: 0, voltage: 0, current: 0 });
+            }
+          } catch (e) {
+            d.energyData.push({ power: 0, voltage: 0, current: 0 });
+          }
+        }
+      }
+
+      if (d.type === 'shellyproem50') {
+        d.energyData = [];
+        try {
+          const r0 = await fetch(PROXY_URL + '/shelly/' + d.ip + '/rpc', { method: 'POST', headers: h, body: JSON.stringify({ id: 1, method: 'EM.GetStatus', params: { id: 0 } }) });
+          if (r0.ok) {
+            const rd0 = await r0.json();
+            d.energyData.push({
+              channel: 0,
+              power: rd0.result.act_power || 0,
+              voltage: rd0.result.voltage || 0,
+              current: rd0.result.current || 0,
+              pf: rd0.result.pf || 0,
+              freq: rd0.result.freq || 0,
+              energy: rd0.result.total_act_energy || 0,
+              apower: rd0.result.apower || 0
+            });
+          } else {
+            d.energyData.push({ channel: 0, power: 0, voltage: 0, current: 0, pf: 0, freq: 0, energy: 0, apower: 0 });
+          }
+        } catch (e) {
+          d.energyData.push({ channel: 0, power: 0, voltage: 0, current: 0, pf: 0, freq: 0, energy: 0, apower: 0 });
+        }
+
+        try {
+          const r1 = await fetch(PROXY_URL + '/shelly/' + d.ip + '/rpc', { method: 'POST', headers: h, body: JSON.stringify({ id: 1, method: 'EM.GetStatus', params: { id: 1 } }) });
+          if (r1.ok) {
+            const rd1 = await r1.json();
+            d.energyData.push({
+              channel: 1,
+              power: rd1.result.act_power || 0,
+              voltage: rd1.result.voltage || 0,
+              current: rd1.result.current || 0,
+              pf: rd1.result.pf || 0,
+              freq: rd1.result.freq || 0,
+              energy: rd1.result.total_act_energy || 0,
+              apower: rd1.result.apower || 0
+            });
+          } else {
+            d.energyData.push({ channel: 1, power: 0, voltage: 0, current: 0, pf: 0, freq: 0, energy: 0, apower: 0 });
+          }
+        } catch (e) {
+          d.energyData.push({ channel: 1, power: 0, voltage: 0, current: 0, pf: 0, freq: 0, energy: 0, apower: 0 });
+        }
+
+        try {
+          const rr = await fetch(PROXY_URL + '/shelly/' + d.ip + '/rpc', { method: 'POST', headers: h, body: JSON.stringify({ id: 1, method: 'Switch.GetStatus', params: { id: 0 } }) });
+          if (rr.ok) {
+            const rrd = await rr.json();
+            if (d.relaysState[0]) {
+              d.relaysState[0].state = rrd.result.output || false;
+              d.relaysState[0].power = rrd.result.apower || 0;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (d.type === 'shellywalldisplay') {
+        try {
+          const t = await fetch(PROXY_URL + '/shelly/' + d.ip + '/rpc', { method: 'POST', headers: h, body: JSON.stringify({ id: 1, method: 'Temperature.GetStatus', params: { id: 0 } }) });
+          if (t.ok) {
+            const td = await t.json();
+            d.sensorData = d.sensorData || {};
+            d.sensorData.temperature = td.result.tC || 0;
+          }
+        } catch (e) {}
+        try {
+          const hu = await fetch(PROXY_URL + '/shelly/' + d.ip + '/rpc', { method: 'POST', headers: h, body: JSON.stringify({ id: 1, method: 'Humidity.GetStatus', params: { id: 0 } }) });
+          if (hu.ok) {
+            const hd = await hu.json();
+            d.sensorData = d.sensorData || {};
+            d.sensorData.humidity = hd.result.rh || 0;
+          }
+        } catch (e) {}
+        for (let i = 0; i < d.relays; i++) {
+          try {
+            const r = await fetch(PROXY_URL + '/shelly/' + d.ip + '/rpc', { method: 'POST', headers: h, body: JSON.stringify({ id: 1, method: 'Switch.GetStatus', params: { id: i } }) });
+            if (r.ok) {
+              const rd = await r.json();
+              if (d.relaysState[i]) {
+                d.relaysState[i].state = rd.result.output;
+                d.relaysState[i].power = rd.result.apower || 0;
+              }
+            }
+          } catch (e) {}
+        }
+      }
+
+      if (d.type !== 'shellypro3em' && d.type !== 'shellyproem50' && d.type !== 'shellywalldisplay') {
+        for (let i = 0; i < d.relays; i++) {
+          try {
+            const r = await fetch(PROXY_URL + '/shelly/' + d.ip + '/rpc', { method: 'POST', headers: h, body: JSON.stringify({ id: 1, method: 'Switch.GetStatus', params: { id: i } }) });
+            if (r.ok) {
+              const rd = await r.json();
+              if (d.relaysState[i]) {
+                d.relaysState[i].state = rd.result.output;
+                d.relaysState[i].power = rd.result.apower || 0;
+              }
+            }
+          } catch (e) {}
+        }
+      }
+    } else {
+      const a = d.user ? d.user + ':' + d.pass + '@' : '';
+      const resp = await fetch(PROXY_URL + '/shelly/' + d.ip + '/status');
+      if (resp.ok) {
+        const dt = await resp.json();
+        if (dt.relays) {
+          dt.relays.forEach(function(r, i) {
+            if (d.relaysState[i]) {
+              d.relaysState[i].state = r.ison;
+              d.relaysState[i].power = r.power || 0;
+            }
+          });
+        }
+      }
+    }
+    if (dot) dot.className = 'shelly-status-dot';
+    if (st) st.textContent = 'En línea';
+    saveDB();
+    renderShellyDevices();
+  } catch (e) {
+    if (dot) dot.className = 'shelly-status-dot off';
+    if (st) st.textContent = 'Sin conexión';
+  }
 }
 
-if(d.type!=='shellypro3em'&&d.type!=='shellyproem50'&&d.type!=='shellywalldisplay'){
-for(let i=0;i<d.relays;i++){
-try{
-const r=await fetch(`${PROXY_URL}/shelly/${d.ip}/rpc`,{method:'POST',headers:h,body:JSON.stringify({id:1,method:'Switch.GetStatus',params:{id:i}})});
-if(r.ok){const rd=await r.json();if(d.relaysState[i]){d.relaysState[i].state=rd.result.output;d.relaysState[i].power=rd.result.apower||0}}
-}catch(e){}
-}
-}
-}else{
-const a=d.user?`${d.user}:${d.pass}@`:'';
-const resp=await fetch(`${PROXY_URL}/shelly/${d.ip}/status`);
-if(resp.ok){
-const dt=await resp.json();
-if(dt.relays)dt.relays.forEach((r,i)=>{if(d.relaysState[i]){d.relaysState[i].state=r.ison;d.relaysState[i].power=r.power||0}});
-}
-}
-if(dot)dot.className='shelly-status-dot';
-if(st)st.textContent='En línea';
-saveDB();renderShellyDevices();
-}catch(e){
-if(dot)dot.className='shelly-status-dot off';
-if(st)st.textContent='Sin conexión';
-}
+function deleteShellyDevice(id) {
+  if (!confirm('¿Eliminar?')) return;
+  db.shelly = db.shelly.filter(function(d) { return d.id !== id; });
+  saveDB();
+  renderShellyDevices();
 }
 
-function deleteShellyDevice(id){if(!confirm('¿Eliminar?'))return;db.shelly=db.shelly.filter(d=>d.id!==id);saveDB();renderShellyDevices()}
-async function allShellyOn(){if(!confirm('¿Encender todos?'))return;for(const d of db.shelly)for(let i=0;i<d.relays;i++){await toggleShellyRelay(d.id,i);await new Promise(r=>setTimeout(r,300))}showNotification('🟢 Encendidos')}
-async function allShellyOff(){if(!confirm('¿Apagar todos?'))return;for(const d of db.shelly)for(let i=0;i<d.relays;i++){await toggleShellyRelay(d.id,i);await new Promise(r=>setTimeout(r,300))}showNotification('🔴 Apagados')}
-async function refreshAllShelly(){showNotification('🔄 Actualizando...');for(const d of db.shelly){await refreshShellyDevice(d.id);await new Promise(r=>setTimeout(r,500))}}
-async function scanNetwork(){showNotification('🔍 Escaneando...');const b=(window.location.hostname||'192.168.1').split('.').slice(0,3).join('.');let f=0;for(let i=1;i<=20;i++){try{const c=new AbortController();setTimeout(()=>c.abort(),800);const r=await fetch(`${PROXY_URL}/shelly/${b}.${i}/shelly`,{signal:c.signal});if(r.ok){f++;showNotification(`✅ Shelly en ${b}.${i}`)}}catch(e){}}if(f===0)showNotification('⚠️ No se encontraron')}
-function logShelly(dev,rel,act,stat){const n=new Date();db.shellyLog.push({time:n.toLocaleTimeString('es-MX'),date:n.toLocaleDateString('es-MX'),device:dev,relay:rel,action:act,status:stat,user:currentUser?currentUser.name:'Sistema'});if(db.shellyLog.length>50)db.shellyLog=db.shellyLog.slice(-50);saveDB();renderShellyLog()}
-function renderShellyLog(){const c=document.getElementById('shellyLog');if(!c)return;if(db.shellyLog.length===0){c.innerHTML='<div class="alert alert-info">ℹ️ Sin comandos.</div>';return}c.innerHTML=db.shellyLog.slice(-10).reverse().map(l=>`<div class="log-entry"><div class="log-time">🕐 ${l.time} - ${l.date} | 👤 ${l.user}</div><div class="log-text"><strong>${l.device}</strong> → ${l.relay}: ${l.action} (${l.status})</div></div>`).join('')}
-function clearShellyLog(){if(!confirm('¿Limpiar?'))return;db.shellyLog=[];saveDB();renderShellyLog()}
+async function allShellyOn() {
+  if (!confirm('¿Encender todos?')) return;
+  for (const d of db.shelly) {
+    for (let i = 0; i < d.relays; i++) {
+      await toggleShellyRelay(d.id, i);
+      await new Promise(function(r) { setTimeout(r, 300); });
+    }
+  }
+  showNotification('🟢 Encendidos');
+}
+
+async function allShellyOff() {
+  if (!confirm('¿Apagar todos?')) return;
+  for (const d of db.shelly) {
+    for (let i = 0; i < d.relays; i++) {
+      await toggleShellyRelay(d.id, i);
+      await new Promise(function(r) { setTimeout(r, 300); });
+    }
+  }
+  showNotification('🔴 Apagados');
+}
+
+async function refreshAllShelly() {
+  showNotification('🔄 Actualizando...');
+  for (const d of db.shelly) {
+    await refreshShellyDevice(d.id);
+    await new Promise(function(r) { setTimeout(r, 500); });
+  }
+}
+
+async function scanNetwork() {
+  showNotification('🔍 Escaneando...');
+  const b = (window.location.hostname || '192.168.1').split('.').slice(0, 3).join('.');
+  let f = 0;
+  for (let i = 1; i <= 20; i++) {
+    try {
+      const c = new AbortController();
+      setTimeout(function() { c.abort(); }, 800);
+      const r = await fetch(PROXY_URL + '/shelly/' + b + '.' + i + '/shelly', { signal: c.signal });
+      if (r.ok) {
+        f++;
+        showNotification('✅ Shelly en ' + b + '.' + i);
+      }
+    } catch (e) {}
+  }
+  if (f === 0) showNotification('⚠️ No se encontraron');
+}
+
+function logShelly(dev, rel, act, stat) {
+  const n = new Date();
+  db.shellyLog.push({
+    time: n.toLocaleTimeString('es-MX'),
+    date: n.toLocaleDateString('es-MX'),
+    device: dev,
+    relay: rel,
+    action: act,
+    status: stat,
+    user: currentUser ? currentUser.name : 'Sistema'
+  });
+  if (db.shellyLog.length > 50) db.shellyLog = db.shellyLog.slice(-50);
+  saveDB();
+  renderShellyLog();
+}
+
+function renderShellyLog() {
+  const c = document.getElementById('shellyLog');
+  if (!c) return;
+  if (db.shellyLog.length === 0) {
+    c.innerHTML = '<div class="alert alert-info">ℹ️ Sin comandos.</div>';
+    return;
+  }
+  c.innerHTML = db.shellyLog.slice(-10).reverse().map(function(l) {
+    return '<div class="log-entry"><div class="log-time">🕐 ' + l.time + ' - ' + l.date + ' | 👤 ' + l.user + '</div><div class="log-text"><strong>' + l.device + '</strong> → ' + l.relay + ': ' + l.action + ' (' + l.status + ')</div></div>';
+  }).join('');
+}
+
+function clearShellyLog() {
+  if (!confirm('¿Limpiar?')) return;
+  db.shellyLog = [];
+  saveDB();
+  renderShellyLog();
+}
 
 // ============ MONITOREO ============
-function registrarCaudal(){const e=parseFloat(document.getElementById('caudalEntrada').value);const s=parseFloat(document.getElementById('caudalSalida').value);const o=document.getElementById('caudalObs').value;if(isNaN(e)||isNaN(s)){showNotification('⚠️ Ingresa ambos');return}const n=new Date();db.caudales.push({time:n.toLocaleTimeString('es-MX'),date:n.toLocaleDateString('es-MX'),entrada:e,salida:s,obs:o,user:currentUser.name});saveDB();document.getElementById('caudalEntrada').value='';document.getElementById('caudalSalida').value='';document.getElementById('caudalObs').value='';showNotification('✅ Caudal registrado')}
-function registrarParametros(){const ph=parseFloat(document.getElementById('paramPH').value);const t=parseFloat(document.getElementById('paramTemp').value);const od=parseFloat(document.getElementById('paramOD').value);const c=parseFloat(document.getElementById('paramCond').value);const ss=parseFloat(document.getElementById('paramSS').value);const dbo=parseFloat(document.getElementById('paramDBO').value);const dqo=parseFloat(document.getElementById('paramDQO').value);if(isNaN(ph)){showNotification('⚠️ Ingresa pH');return}const n=new Date();db.parametros.push({time:n.toLocaleTimeString('es-MX'),date:n.toLocaleDateString('es-MX'),ph,temp:t,od,cond:c,ss,dbo,dqo,user:currentUser.name});saveDB();['paramPH','paramTemp','paramOD','paramCond','paramSS','paramDBO','paramDQO'].forEach(id=>document.getElementById(id).value='');showNotification('✅ Parámetros registrados');verificarAlertas()}
-function verificarAlertas(){const c=document.getElementById('alertasContainer');if(db.parametros.length===0){c.innerHTML='<div class="alert alert-info">ℹ️ Sin datos.</div>';return}const l=db.parametros[db.parametros.length-1];let a=[];if(l.ph<LIMITS.pH.min||l.ph>LIMITS.pH.max)a.push({t:'danger',m:`⚠️ pH fuera: ${l.ph}`});if(l.od&&l.od<LIMITS.OD.min)a.push({t:'warning',m:`⚠️ OD bajo: ${l.od}`});if(l.temp&&l.temp>LIMITS.Temp.max)a.push({t:'warning',m:`⚠️ Temp alta: ${l.temp}°C`});if(l.cond&&l.cond>LIMITS.Cond.max)a.push({t:'warning',m:`⚠️ Cond alta: ${l.cond}`});if(l.ss&&l.ss>LIMITS.SS.max)a.push({t:'danger',m:`🚨 SST: ${l.ss}`});if(l.dbo&&l.dbo>LIMITS.DBO.max)a.push({t:'danger',m:`🚨 DBO5: ${l.dbo}`});if(l.dqo&&l.dqo>LIMITS.DQO.max)a.push({t:'danger',m:`🚨 DQO: ${l.dqo}`});c.innerHTML=a.length===0?'<div class="alert alert-success">✅ Todo en norma.</div>':a.map(x=>`<div class="alert alert-${x.t}">${x.m}</div>`).join('')}
+function registrarCaudal() {
+  const e = parseFloat(document.getElementById('caudalEntrada').value);
+  const s = parseFloat(document.getElementById('caudalSalida').value);
+  const o = document.getElementById('caudalObs').value;
+  if (isNaN(e) || isNaN(s)) {
+    showNotification('⚠️ Ingresa ambos');
+    return;
+  }
+  const n = new Date();
+  db.caudales.push({ time: n.toLocaleTimeString('es-MX'), date: n.toLocaleDateString('es-MX'), entrada: e, salida: s, obs: o, user: currentUser.name });
+  saveDB();
+  document.getElementById('caudalEntrada').value = '';
+  document.getElementById('caudalSalida').value = '';
+  document.getElementById('caudalObs').value = '';
+  showNotification('✅ Caudal registrado');
+}
+
+function registrarParametros() {
+  const ph = parseFloat(document.getElementById('paramPH').value);
+  const t = parseFloat(document.getElementById('paramTemp').value);
+  const od = parseFloat(document.getElementById('paramOD').value);
+  const c = parseFloat(document.getElementById('paramCond').value);
+  const ss = parseFloat(document.getElementById('paramSS').value);
+  const dbo = parseFloat(document.getElementById('paramDBO').value);
+  const dqo = parseFloat(document.getElementById('paramDQO').value);
+  if (isNaN(ph)) {
+    showNotification('⚠️ Ingresa pH');
+    return;
+  }
+  const n = new Date();
+  db.parametros.push({ time: n.toLocaleTimeString('es-MX'), date: n.toLocaleDateString('es-MX'), ph: ph, temp: t, od: od, cond: c, ss: ss, dbo: dbo, dqo: dqo, user: currentUser.name });
+  saveDB();
+  ['paramPH', 'paramTemp', 'paramOD', 'paramCond', 'paramSS', 'paramDBO', 'paramDQO'].forEach(function(id) {
+    document.getElementById(id).value = '';
+  });
+  showNotification('✅ Parámetros registrados');
+  verificarAlertas();
+}
+
+function verificarAlertas() {
+  const c = document.getElementById('alertasContainer');
+  if (db.parametros.length === 0) {
+    c.innerHTML = '<div class="alert alert-info">ℹ️ Sin datos.</div>';
+    return;
+  }
+  const l = db.parametros[db.parametros.length - 1];
+  let a = [];
+  if (l.ph < LIMITS.pH.min || l.ph > LIMITS.pH.max) a.push({ t: 'danger', m: '⚠️ pH fuera: ' + l.ph });
+  if (l.od && l.od < LIMITS.OD.min) a.push({ t: 'warning', m: '⚠️ OD bajo: ' + l.od });
+  if (l.temp && l.temp > LIMITS.Temp.max) a.push({ t: 'warning', m: '⚠️ Temp alta: ' + l.temp + '°C' });
+  if (l.cond && l.cond > LIMITS.Cond.max) a.push({ t: 'warning', m: '⚠️ Cond alta: ' + l.cond });
+  if (l.ss && l.ss > LIMITS.SS.max) a.push({ t: 'danger', m: '🚨 SST: ' + l.ss });
+  if (l.dbo && l.dbo > LIMITS.DBO.max) a.push({ t: 'danger', m: '🚨 DBO5: ' + l.dbo });
+  if (l.dqo && l.dqo > LIMITS.DQO.max) a.push({ t: 'danger', m: '🚨 DQO: ' + l.dqo });
+  c.innerHTML = a.length === 0 ? '<div class="alert alert-success">✅ Todo en norma.</div>' : a.map(function(x) {
+    return '<div class="alert alert-' + x.t + '">' + x.m + '</div>';
+  }).join('');
+}
 
 // ============ CONTROL ============
-function actualizarEstadoUnidad(){const u=document.getElementById('unidadSelect').value;const e=document.getElementById('estadoSelect').value;db.unidades[u]=e;saveDB();const m={reactor:'estadoReactor',clar1:'estadoClar1',clar2:'estadoClar2',lodos:'estadoLodos'};const cl={ok:'color:#4ade80',warn:'color:#fbbf24',error:'color:#ef4444'};const sy={ok:'●',warn:'◐',error:'○'};const el=document.getElementById(m[u]);el.style.cssText='font-size:1.5em;font-weight:700;'+cl[e];el.textContent=sy[e];showNotification('✅ Actualizado')}
-function updateNivel(id,v){document.getElementById('nivelVal'+id).textContent=v+'%'}
-function guardarNiveles(){db.niveles={1:parseInt(document.getElementById('nivelTanque1').value),2:parseInt(document.getElementById('nivelTanque2').value),3:parseInt(document.getElementById('nivelTanque3').value),B:parseInt(document.getElementById('nivelTanqueB').value)};saveDB();showNotification('✅ Guardado')}
+function actualizarEstadoUnidad() {
+  const u = document.getElementById('unidadSelect').value;
+  const e = document.getElementById('estadoSelect').value;
+  db.unidades[u] = e;
+  saveDB();
+  const m = { reactor: 'estadoReactor', clar1: 'estadoClar1', clar2: 'estadoClar2', lodos: 'estadoLodos' };
+  const cl = { ok: 'color:#4ade80', warn: 'color:#fbbf24', error: 'color:#ef4444' };
+  const sy = { ok: '●', warn: '◐', error: '○' };
+  const el = document.getElementById(m[u]);
+  el.style.cssText = 'font-size:1.5em;font-weight:700;' + cl[e];
+  el.textContent = sy[e];
+  showNotification('✅ Actualizado');
+}
+
+function updateNivel(id, v) {
+  document.getElementById('nivelVal' + id).textContent = v + '%';
+}
+
+function guardarNiveles() {
+  db.niveles = {
+    1: parseInt(document.getElementById('nivelTanque1').value),
+    2: parseInt(document.getElementById('nivelTanque2').value),
+    3: parseInt(document.getElementById('nivelTanque3').value),
+    B: parseInt(document.getElementById('nivelTanqueB').value)
+  };
+  saveDB();
+  showNotification('✅ Guardado');
+}
 
 // ============ MANTENIMIENTO ============
-function agendarMantenimiento(){const eq=document.getElementById('mantEquipo').value;const t=document.getElementById('mantTipo').value;const f=document.getElementById('mantFecha').value;const d=document.getElementById('mantDesc').value;if(!f){showNotification('⚠️ Fecha requerida');return}db.mantenimientos.push({eq,tipo:t,fecha:f,desc:d,status:'pendiente',user:currentUser.name});saveDB();renderMantenimientos();document.getElementById('mantDesc').value='';showNotification('📅 Agendado')}
-function renderMantenimientos(){const c=document.getElementById('mantenimientosList');if(!c)return;if(db.mantenimientos.length===0){c.innerHTML='<div class="alert alert-info">ℹ️ Sin mantenimientos.</div>';return}c.innerHTML=db.mantenimientos.slice(-5).reverse().map(m=>`<div style="background:rgba(255,255,255,.05);padding:12px;border-radius:10px;margin:8px 0;border-left:4px solid #fbbf24"><div style="font-size:.85em"><strong>${m.eq}</strong><br><small>${m.tipo} - ${m.fecha}</small><br><small>${m.desc}</small><br><small style="opacity:.7">👤 ${m.user}</small></div></div>`).join('')}
-function agregarInventario(){const n=document.getElementById('invNombre').value;const s=parseInt(document.getElementById('invStock').value);const m=parseInt(document.getElementById('invMin').value);const u=document.getElementById('invUbic').value;if(!n||isNaN(s)){showNotification('⚠️ Completa campos');return}db.inventario.push({nombre:n,stock:s,min:m,ubic:u});saveDB();renderInventario();showNotification('📦 Agregado')}
-function renderInventario(){const c=document.getElementById('inventarioList');if(!c)return;if(db.inventario.length===0){c.innerHTML='<div class="alert alert-info">ℹ️ Vacío.</div>';return}c.innerHTML=db.inventario.map(i=>`<div style="background:rgba(255,255,255,.05);padding:12px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center"><div style="font-size:.85em"><strong>${i.nombre}</strong><br><small>${i.ubic||'-'}</small></div><div style="font-size:.9em;font-weight:700;color:${i.stock<=i.min?'#ef4444':'#4ade80'}">${i.stock}${i.stock<=i.min?' ⚠️':''}</div></div>`).join('')}
+function agendarMantenimiento() {
+  const eq = document.getElementById('mantEquipo').value;
+  const t = document.getElementById('mantTipo').value;
+  const f = document.getElementById('mantFecha').value;
+  const d = document.getElementById('mantDesc').value;
+  if (!f) {
+    showNotification('⚠️ Fecha requerida');
+    return;
+  }
+  db.mantenimientos.push({ eq: eq, tipo: t, fecha: f, desc: d, status: 'pendiente', user: currentUser.name });
+  saveDB();
+  renderMantenimientos();
+  document.getElementById('mantDesc').value = '';
+  showNotification('📅 Agendado');
+}
+
+function renderMantenimientos() {
+  const c = document.getElementById('mantenimientosList');
+  if (!c) return;
+  if (db.mantenimientos.length === 0) {
+    c.innerHTML = '<div class="alert alert-info">ℹ️ Sin mantenimientos.</div>';
+    return;
+  }
+  c.innerHTML = db.mantenimientos.slice(-5).reverse().map(function(m) {
+    return '<div style="background:rgba(255,255,255,.05);padding:12px;border-radius:10px;margin:8px 0;border-left:4px solid #fbbf24"><div style="font-size:.85em"><strong>' + m.eq + '</strong><br><small>' + m.tipo + ' - ' + m.fecha + '</small><br><small>' + m.desc + '</small><br><small style="opacity:.7">👤 ' + m.user + '</small></div></div>';
+  }).join('');
+}
+
+function agregarInventario() {
+  const n = document.getElementById('invNombre').value;
+  const s = parseInt(document.getElementById('invStock').value);
+  const m = parseInt(document.getElementById('invMin').value);
+  const u = document.getElementById('invUbic').value;
+  if (!n || isNaN(s)) {
+    showNotification('⚠️ Completa campos');
+    return;
+  }
+  db.inventario.push({ nombre: n, stock: s, min: m, ubic: u });
+  saveDB();
+  renderInventario();
+  showNotification('📦 Agregado');
+}
+
+function renderInventario() {
+  const c = document.getElementById('inventarioList');
+  if (!c) return;
+  if (db.inventario.length === 0) {
+    c.innerHTML = '<div class="alert alert-info">ℹ️ Vacío.</div>';
+    return;
+  }
+  c.innerHTML = db.inventario.map(function(i) {
+    return '<div style="background:rgba(255,255,255,.05);padding:12px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center"><div style="font-size:.85em"><strong>' + i.nombre + '</strong><br><small>' + (i.ubic || '-') + '</small></div><div style="font-size:.9em;font-weight:700;color:' + (i.stock <= i.min ? '#ef4444' : '#4ade80') + '">' + i.stock + (i.stock <= i.min ? ' ⚠️' : '') + '</div></div>';
+  }).join('');
+}
 
 // ============ REPORTES CON PDF PROFESIONAL ============
-let currentReportType='',reportImages=[],signatureData1=null,signatureData2=null,reportData=null;
+let currentReportType = '', reportImages = [], signatureData1 = null, signatureData2 = null, reportData = null;
 
-const reportTitles={
-bomba:'SIY-MAN-FO-001 | REPORTE DE MANTENIMIENTO PREVENTIVO A BOMBAS',
-bioamp:'SIY-MAN-FO-002 | REPORTE DE MANTENIMIENTO A EQUIPOS BIOAMP',
-filtro:'SIY-MAN-FO-003 | REPORTE DE MANTENIMIENTO PREVENTIVO FILTROS DE ARENA'
+const reportTitles = {
+  bomba: 'SIY-MAN-FO-001 | REPORTE DE MANTENIMIENTO PREVENTIVO A BOMBAS',
+  bioamp: 'SIY-MAN-FO-002 | REPORTE DE MANTENIMIENTO A EQUIPOS BIOAMP',
+  filtro: 'SIY-MAN-FO-003 | REPORTE DE MANTENIMIENTO PREVENTIVO FILTROS DE ARENA'
 };
 
-const checklists={
-bomba:[
-{title:'1. VERIFICACIÓN DE NIVELES DE LÍQUIDOS Y FUGAS',items:['Aceite dieléctrico']},
-{title:'2. CAMBIO DE LÍQUIDOS',items:['Aceite dieléctrico']},
-{title:'3. VERIFICACIÓN EXTERNA',items:['Soporte superior','Cable del electronivel','Cable de alimentación','Clavija o conector','Adaptador de salida de agua','Impulsor']},
-{title:'4. CAMBIO DE ACEITE O PARTES INTERNAS',items:['Aceite dieléctrico','Capacitor','Sellos']},
-{title:'5. MANTENIMIENTO Y VERIFICACIÓN DE TAPONES DE DRENADO',items:[]},
-{title:'6. MANTENIMIENTO Y VERIFICACIÓN DE VOLTAJE DE TRABAJO',items:[]},
-{title:'7. VERIFICACIÓN DE CONDICIONES DEL EJE',items:[]},
-{title:'8. VERIFICACIÓN DE LA REJILLA DE ENTRADA',items:[]},
-{title:'9. VERIFICACIÓN DEL CABLE SUMERGIBLE',items:[]},
-{title:'10. VERIFICACIÓN DEL ACOPLAMIENTO',items:[]},
-{title:'11. VÁLVULA DE RETENCIÓN',items:[]},
-{title:'12. REVISIÓN DE LA CARCASA',items:[]}
-],
-bioamp:[
-{title:'1. VERIFICACIÓN DE ACCESORIOS',items:['Regulador de presión de agua','Pijas','Taquetes','Cinchos','Manguera de entrada de agua','Manguera de salida de agua','Cerradura en buen estado (No oxidada)','Ménsula de sujeción a pared','Abrazaderas de uña','Llaves','Abrazaderas sin fin','Escobilla para limpieza','Recubrimiento de la tarjeta','Desinfección del tanque','Manual de operaciones']},
-{title:'2. FUNCIONAMIENTO DE MÁQUINA BIOAMP',items:['Enciende','Alimentador de Pellets','Vibrador','Válvula Solenoide de descarga/recirculación','Válvula solenoide de alimentación','Bomba de recirculación','Salida de agua','Entrada de agua','Funcionamiento del controlador electrónico','Equipo limpio, pintura y apariencia general','Manual de operaciones','Tarjeta revestida','Pruebas de alarma','Ejecución D-test','No. de serie revisado']}
-],
-filtro:[
-{title:'1. SEGURIDAD Y CONDICIONES PREVIAS',items:['Motobomba detenida antes de cambiar la posición de la válvula selectora','Sistema sin presión antes de intervenir el filtro o sus componentes','Área de trabajo limpia, seca, ventilada y con acceso seguro','Se cuenta con personal calificado y herramientas adecuadas para la intervención']},
-{title:'2. INSPECCIÓN GENERAL DEL FILTRO',items:['Tanque de filtración sin grietas, deformaciones, golpes o daños visibles','Base del tanque firme, estable y nivelada','Válvula selectora de 6 vías sin daños visibles y con accionamiento correcto','Empaque de sellado / junta tórica en buen estado y sin fugas','Bridas y abrazaderas de ajuste completas, firmes y sin fugas','Manómetro íntegro, legible y con lectura visible','Conexiones de entrada, retorno y desagüe firmes y sin fugas','Tapón de drenado instalado y sin fugas']},
-{title:'3. MEDIO FILTRANTE Y COMPONENTES INTERNOS',items:['Condición del medio filtrante (arena) revisada; sin evidencia de degradación evidente','Nivel / carga del medio filtrante verificado conforme a especificación','Crepinas y colector sin evidencia de obstrucción o daño','No se observa presencia de arena en el retorno / piscina']},
-{title:'4. SISTEMA ASOCIADO',items:['Colador / canastilla de la motobomba limpio','Desnatador limpio y libre de obstrucciones','Equilibrio químico del agua verificado conforme al procedimiento del sitio','Temperatura de operación del agua dentro del límite indicado (máximo 43 °C)']},
-{title:'5. PRUEBA DE OPERACIÓN Y LIMPIEZA',items:['Modo FILTRACIÓN: flujo de retorno normal y agua filtrada sin arrastre visible de arena','Presión de operación registrada y comparada con la presión inicial','Si la presión supera en 7.2 psi (0.5 bar) la presión inicial, se realiza RETROLAVADO','RETROLAVADO: realizado con motobomba operando; duración 1 a 3 minutos','ENJUAGUE: realizado después del retrolavado; duración ½ a 1 minuto','Después de la limpieza, válvula regresada a la posición de operación','Se detuvo la motobomba antes de cada cambio de posición de la válvula selectora']}
-]};
-
-function selectReportType(t,btn){
-currentReportType=t;
-document.querySelectorAll('.report-type-btn').forEach(b=>b.classList.remove('selected'));
-btn.classList.add('selected');
-document.getElementById('reportForm').style.display='block';
-renderChecklist();
-setTimeout(()=>{initCanvas(1);initCanvas(2)},200);
-}
-
-function renderChecklist(){
-const c=document.getElementById('checklistContainer');
-const ch=checklists[currentReportType];
-if(!ch){c.innerHTML='';return}
-let h='';
-ch.forEach(s=>{
-h+=`<div class="checklist-section"><div class="checklist-title">${s.title}</div>`;
-if(s.items.length===0){
-h+=`<div class="checklist-item"><div class="checklist-item-text">Verificación general</div><div class="checklist-options"><button class="checklist-option ok" onclick="setCheck(this,'ok')">OK</button><button class="checklist-option no" onclick="setCheck(this,'no')">NO</button><button class="checklist-option na" onclick="setCheck(this,'na')">N/A</button></div></div>`;
-}else{
-s.items.forEach(it=>{
-h+=`<div class="checklist-item"><div class="checklist-item-text">${it}</div><div class="checklist-options"><button class="checklist-option ok" onclick="setCheck(this,'ok')">OK</button><button class="checklist-option no" onclick="setCheck(this,'no')">NO</button><button class="checklist-option na" onclick="setCheck(this,'na')">N/A</button></div></div>`;
-});
-}
-h+=`</div>`;
-});
-c.innerHTML=h;
-}
-
-function setCheck(btn,st){
-const p=btn.parentElement;
-p.querySelectorAll('.checklist-option').forEach(b=>b.classList.remove('ok','no','na'));
-btn.classList.add(st);
-}
-
-function captureImage(){document.getElementById('imageInput').click()}
-function handleImageCapture(e){
-const files=e.target.files;
-if(!files)return;
-Array.from(files).forEach(file=>{
-const r=new FileReader();
-r.onload=ev=>{reportImages.push(ev.target.result);renderImages()};
-r.readAsDataURL(file);
-});
-e.target.value='';
-}
-function renderImages(){
-const g=document.getElementById('imageGrid');
-g.innerHTML='';
-reportImages.forEach((img,i)=>{
-const d=document.createElement('div');
-d.className='image-item';
-d.innerHTML=`<img src="${img}"><button class="remove-img" onclick="removeImage(${i})">×</button>`;
-g.appendChild(d);
-});
-const b=document.createElement('button');
-b.className='add-image-btn';
-b.onclick=captureImage;
-b.textContent='📷+';
-g.appendChild(b);
-}
-function removeImage(i){reportImages.splice(i,1);renderImages()}
-
-const canvas1=document.getElementById('signatureCanvas1');
-const canvas2=document.getElementById('signatureCanvas2');
-const ctx1=canvas1.getContext('2d');
-const ctx2=canvas2.getContext('2d');
-
-function initCanvas(num){
-const canvas=num===1?canvas1:canvas2;
-const ctx=num===1?ctx1:ctx2;
-const r=canvas.getBoundingClientRect();
-canvas.width=r.width;
-canvas.height=r.height;
-ctx.strokeStyle='#000';
-ctx.lineWidth=2;
-ctx.lineCap='round';
-}
-
-function setupCanvas(canvas,ctx){
-let isDrawing=false,lastX=0,lastY=0;
-canvas.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];const r=canvas.getBoundingClientRect();isDrawing=true;lastX=t.clientX-r.left;lastY=t.clientY-r.top});
-canvas.addEventListener('touchmove',e=>{e.preventDefault();if(!isDrawing)return;const t=e.touches[0];const r=canvas.getBoundingClientRect();const x=t.clientX-r.left;const y=t.clientY-r.top;ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(x,y);ctx.stroke();lastX=x;lastY=y});
-canvas.addEventListener('touchend',()=>isDrawing=false);
-canvas.addEventListener('mousedown',e=>{isDrawing=true;lastX=e.offsetX;lastY=e.offsetY});
-canvas.addEventListener('mousemove',e=>{if(!isDrawing)return;ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(e.offsetX,e.offsetY);ctx.stroke();lastX=e.offsetX;lastY=e.offsetY});
-canvas.addEventListener('mouseup',()=>isDrawing=false);
-}
-setupCanvas(canvas1,ctx1);
-setupCanvas(canvas2,ctx2);
-
-function clearSignature(num){
-const ctx=num===1?ctx1:ctx2;
-const canvas=num===1?canvas1:canvas2;
-ctx.clearRect(0,0,canvas.width,canvas.height);
-if(num===1)signatureData1=null;else signatureData2=null;
-}
-function saveSignature(num){
-if(num===1){signatureData1=canvas1.toDataURL();showNotification('✅ Firma del técnico guardada')}
-else{signatureData2=canvas2.toDataURL();showNotification('✅ Firma del supervisor guardada')}
-}
-
-async function generatePDF(){
-if(!currentReportType){showNotification('⚠️ Selecciona tipo');return}
-if(!signatureData1||!signatureData2){showNotification('⚠️ Faltan las dos firmas');return}
-
-const data={
-numero:document.getElementById('rpNumero').value||'S/N',
-fecha:document.getElementById('rpFecha').value,
-area:document.getElementById('rpArea').value,
-equipo:document.getElementById('rpEquipo').value,
-marca:document.getElementById('rpMarca').value,
-serie:document.getElementById('rpSerie').value,
-economico:document.getElementById('rpEconomico').value,
-tipo:document.getElementById('rpTipo').value,
-tecnico:document.getElementById('rpTecnico').value,
-supervisor:document.getElementById('rpSupervisor').value,
-proximo:document.getElementById('rpProximo').value,
-observaciones:document.getElementById('rpObservaciones').value
+const checklists = {
+  bomba: [
+    { title: '1. VERIFICACIÓN DE NIVELES DE LÍQUIDOS Y FUGAS', items: ['Aceite dieléctrico'] },
+    { title: '2. CAMBIO DE LÍQUIDOS', items: ['Aceite dieléctrico'] },
+    { title: '3. VERIFICACIÓN EXTERNA', items: ['Soporte superior', 'Cable del electronivel', 'Cable de alimentación', 'Clavija o conector', 'Adaptador de salida de agua', 'Impulsor'] },
+    { title: '4. CAMBIO DE ACEITE O PARTES INTERNAS', items: ['Aceite dieléctrico', 'Capacitor', 'Sellos'] },
+    { title: '5. MANTENIMIENTO Y VERIFICACIÓN DE TAPONES DE DRENADO', items: [] },
+    { title: '6. MANTENIMIENTO Y VERIFICACIÓN DE VOLTAJE DE TRABAJO', items: [] },
+    { title: '7. VERIFICACIÓN DE CONDICIONES DEL EJE', items: [] },
+    { title: '8. VERIFICACIÓN DE LA REJILLA DE ENTRADA', items: [] },
+    { title: '9. VERIFICACIÓN DEL CABLE SUMERGIBLE', items: [] },
+    { title: '10. VERIFICACIÓN DEL ACOPLAMIENTO', items: [] },
+    { title: '11. VÁLVULA DE RETENCIÓN', items: [] },
+    { title: '12. REVISIÓN DE LA CARCASA', items: [] }
+  ],
+  bioamp: [
+    { title: '1. VERIFICACIÓN DE ACCESORIOS', items: ['Regulador de presión de agua', 'Pijas', 'Taquetes', 'Cinchos', 'Manguera de entrada de agua', 'Manguera de salida de agua', 'Cerradura en buen estado (No oxidada)', 'Ménsula de sujeción a pared', 'Abrazaderas de uña', 'Llaves', 'Abrazaderas sin fin', 'Escobilla para limpieza', 'Recubrimiento de la tarjeta', 'Desinfección del tanque', 'Manual de operaciones'] },
+    { title: '2. FUNCIONAMIENTO DE MÁQUINA BIOAMP', items: ['Enciende', 'Alimentador de Pellets', 'Vibrador', 'Válvula Solenoide de descarga/recirculación', 'Válvula solenoide de alimentación', 'Bomba de recirculación', 'Salida de agua', 'Entrada de agua', 'Funcionamiento del controlador electrónico', 'Equipo limpio, pintura y apariencia general', 'Manual de operaciones', 'Tarjeta revestida', 'Pruebas de alarma', 'Ejecución D-test', 'No. de serie revisado'] }
+  ],
+  filtro: [
+    { title: '1. SEGURIDAD Y CONDICIONES PREVIAS', items: ['Motobomba detenida antes de cambiar la posición de la válvula selectora', 'Sistema sin presión antes de intervenir el filtro o sus componentes', 'Área de trabajo limpia, seca, ventilada y con acceso seguro', 'Se cuenta con personal calificado y herramientas adecuadas para la intervención'] },
+    { title: '2. INSPECCIÓN GENERAL DEL FILTRO', items: ['Tanque de filtración sin grietas, deformaciones, golpes o daños visibles', 'Base del tanque firme, estable y nivelada', 'Válvula selectora de 6 vías sin daños visibles y con accionamiento correcto', 'Empaque de sellado / junta tórica en buen estado y sin fugas', 'Bridas y abrazaderas de ajuste completas, firmes y sin fugas', 'Manómetro íntegro, legible y con lectura visible', 'Conexiones de entrada, retorno y desagüe firmes y sin fugas', 'Tapón de drenado instalado y sin fugas'] },
+    { title: '3. MEDIO FILTRANTE Y COMPONENTES INTERNOS', items: ['Condición del medio filtrante (arena) revisada; sin evidencia de degradación evidente', 'Nivel / carga del medio filtrante verificado conforme a especificación', 'Crepinas y colector sin evidencia de obstrucción o daño', 'No se observa presencia de arena en el retorno / piscina'] },
+    { title: '4. SISTEMA ASOCIADO', items: ['Colador / canastilla de la motobomba limpio', 'Desnatador limpio y libre de obstrucciones', 'Equilibrio químico del agua verificado conforme al procedimiento del sitio', 'Temperatura de operación del agua dentro del límite indicado (máximo 43 °C)'] },
+    { title: '5. PRUEBA DE OPERACIÓN Y LIMPIEZA', items: ['Modo FILTRACIÓN: flujo de retorno normal y agua filtrada sin arrastre visible de arena', 'Presión de operación registrada y comparada con la presión inicial', 'Si la presión supera en 7.2 psi (0.5 bar) la presión inicial, se realiza RETROLAVADO', 'RETROLAVADO: realizado con motobomba operando; duración 1 a 3 minutos', 'ENJUAGUE: realizado después del retrolavado; duración ½ a 1 minuto', 'Después de la limpieza, válvula regresada a la posición de operación', 'Se detuvo la motobomba antes de cada cambio de posición de la válvula selectora'] }
+  ]
 };
 
-if(!data.fecha||!data.equipo){showNotification('⚠️ Completa fecha y equipo');return}
-
-const checklist=[];
-document.querySelectorAll('.checklist-section').forEach(s=>{
-const title=s.querySelector('.checklist-title').textContent;
-const items=[];
-s.querySelectorAll('.checklist-item').forEach(it=>{
-const text=it.querySelector('.checklist-item-text').textContent;
-let status='N/A';
-if(it.querySelector('.ok'))status='OK';
-if(it.querySelector('.no'))status='NO';
-if(it.querySelector('.na'))status='N/A';
-items.push({text,status});
-});
-checklist.push({title,items});
-});
-
-showNotification('📄 Generando PDF...');
-
-const html=buildPDFHTML(data,checklist);
-const container=document.getElementById('pdfContainer');
-container.innerHTML=html;
-container.style.display='block';
-
-await new Promise(r=>setTimeout(r,800));
-
-try{
-const {jsPDF}=window.jspdf;
-const pdf=new jsPDF('p','mm','letter');
-const pdfWidth=pdf.internal.pageSize.getWidth();
-const pdfHeight=pdf.internal.pageSize.getHeight();
-const margin=10;
-
-const canvas=await html2canvas(container,{
-scale:2,
-useCORS:true,
-backgroundColor:'#ffffff',
-logging:false
-});
-
-const imgData=canvas.toDataURL('image/png');
-const imgWidth=pdfWidth-(margin*2);
-const imgHeight=(canvas.height*imgWidth)/canvas.width;
-
-let heightLeft=imgHeight;
-let position=0;
-
-pdf.addImage(imgData,'PNG',margin,position,imgWidth,imgHeight);
-heightLeft-=pdfHeight;
-
-while(heightLeft>0){
-position=heightLeft-imgHeight;
-pdf.addPage();
-pdf.addImage(imgData,'PNG',margin,position,imgWidth,imgHeight);
-heightLeft-=pdfHeight;
+function selectReportType(t, btn) {
+  currentReportType = t;
+  document.querySelectorAll('.report-type-btn').forEach(function(b) { b.classList.remove('selected'); });
+  btn.classList.add('selected');
+  document.getElementById('reportForm').style.display = 'block';
+  renderChecklist();
+  setTimeout(function() { initCanvas(1); initCanvas(2); }, 200);
 }
 
-pdf.save(`Reporte_${currentReportType}_${data.fecha}.pdf`);
-showNotification('✅ PDF generado exitosamente');
-}catch(e){
-showNotification('❌ Error: '+e.message);
-console.error(e);
+function renderChecklist() {
+  const c = document.getElementById('checklistContainer');
+  const ch = checklists[currentReportType];
+  if (!ch) { c.innerHTML = ''; return; }
+  let h = '';
+  ch.forEach(function(s) {
+    h += '<div class="checklist-section"><div class="checklist-title">' + s.title + '</div>';
+    if (s.items.length === 0) {
+      h += '<div class="checklist-item"><div class="checklist-item-text">Verificación general</div><div class="checklist-options"><button class="checklist-option ok" onclick="setCheck(this,\'ok\')">OK</button><button class="checklist-option no" onclick="setCheck(this,\'no\')">NO</button><button class="checklist-option na" onclick="setCheck(this,\'na\')">N/A</button></div></div>';
+    } else {
+      s.items.forEach(function(it) {
+        h += '<div class="checklist-item"><div class="checklist-item-text">' + it + '</div><div class="checklist-options"><button class="checklist-option ok" onclick="setCheck(this,\'ok\')">OK</button><button class="checklist-option no" onclick="setCheck(this,\'no\')">NO</button><button class="checklist-option na" onclick="setCheck(this,\'na\')">N/A</button></div></div>';
+      });
+    }
+    h += '</div>';
+  });
+  c.innerHTML = h;
 }
 
-container.style.display='none';
+function setCheck(btn, st) {
+  const p = btn.parentElement;
+  p.querySelectorAll('.checklist-option').forEach(function(b) { b.classList.remove('ok', 'no', 'na'); });
+  btn.classList.add(st);
 }
 
-function buildPDFHTML(data,checklist){
-const title=reportTitles[currentReportType];
-let h=`
-<div style="font-family:Arial,sans-serif;padding:20px;color:#000;background:#fff">
+function captureImage() { document.getElementById('imageInput').click(); }
 
-<table style="width:100%;border-collapse:collapse;margin-bottom:10px">
-<tr>
-<td style="width:65%;padding:10px;vertical-align:middle">
-  <img src="${SIY_LOGO_PNG}" style="width:100%;max-width:450px;height:auto;display:block" />
-</td>
-<td style="width:35%;padding:10px;text-align:right;vertical-align:middle;border-left:3px solid #1a7a5a">
-  <div style="font-size:12px;font-weight:bold;color:#1a7a5a">SISTEMA DE GESTIÓN</div>
-  <div style="font-size:12px;font-weight:bold;color:#1a7a5a">DE MANTENIMIENTO</div>
-  <div style="font-size:10px;color:#666;margin-top:10px">PTAR - Aguas Residuales</div>
-  <div style="font-size:10px;color:#666">SIY Soluciones Integrales Yerukim</div>
-</td>
-</tr>
-</table>
-
-<div style="background:#1a7a5a;color:#fff;padding:10px;text-align:center;font-size:13px;font-weight:bold;margin-bottom:15px;border-radius:4px">
-${title}
-</div>
-
-<div style="border:1px solid #333;padding:10px;margin-bottom:15px">
-<div style="font-weight:bold;background:#1a7a5a;color:#fff;padding:5px;margin:-10px -10px 10px -10px">DATOS GENERALES</div>
-<table style="width:100%;font-size:11px">
-<tr><td style="padding:4px"><b>No. Reporte:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">${data.numero}</td><td style="padding:4px"><b>Fecha:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">${data.fecha}</td></tr>
-<tr><td style="padding:4px"><b>Área:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">${data.area}</td><td style="padding:4px"><b>Equipo/TAG:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">${data.equipo}</td></tr>
-<tr><td style="padding:4px"><b>Marca/Modelo:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">${data.marca||'-'}</td><td style="padding:4px"><b>No. Serie:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">${data.serie||'-'}</td></tr>
-<tr><td style="padding:4px"><b>No. Económico:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">${data.economico||'-'}</td><td style="padding:4px"><b>Tipo Mantto:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">${data.tipo}</td></tr>
-<tr><td style="padding:4px"><b>Próximo Servicio:</b></td><td colspan="3" style="padding:4px;border-bottom:1px solid #ccc">${data.proximo||'-'}</td></tr>
-</table>
-</div>
-
-<div style="border:1px solid #333;padding:10px;margin-bottom:15px">
-<div style="font-weight:bold;background:#1a7a5a;color:#fff;padding:5px;margin:-10px -10px 10px -10px">LISTA DE VERIFICACIÓN</div>
-<table style="width:100%;border-collapse:collapse;font-size:10px">
-<thead>
-<tr style="background:#f0f0f0">
-<th style="border:1px solid #333;padding:5px;text-align:left;width:60%">PUNTO DE INSPECCIÓN</th>
-<th style="border:1px solid #333;padding:5px;width:10%">OK</th>
-<th style="border:1px solid #333;padding:5px;width:10%">NO</th>
-<th style="border:1px solid #333;padding:5px;width:10%">N/A</th>
-<th style="border:1px solid #333;padding:5px;width:10%">OBS</th>
-</tr>
-</thead>
-<tbody>`;
-
-checklist.forEach(section=>{
-h+=`<tr><td colspan="5" style="background:#e8f5e9;padding:5px;font-weight:bold;border:1px solid #333">${section.title}</td></tr>`;
-section.items.forEach(item=>{
-const ok=item.status==='OK'?'✓':'';
-const no=item.status==='NO'?'✓':'';
-const na=item.status==='N/A'?'✓':'';
-h+=`<tr>
-<td style="border:1px solid #333;padding:4px">${item.text}</td>
-<td style="border:1px solid #333;padding:4px;text-align:center">${ok}</td>
-<td style="border:1px solid #333;padding:4px;text-align:center">${no}</td>
-<td style="border:1px solid #333;padding:4px;text-align:center">${na}</td>
-<td style="border:1px solid #333;padding:4px"></td>
-</tr>`;
-});
-});
-
-h+=`</tbody></table></div>`;
-
-if(data.observaciones){
-h+=`<div style="border:1px solid #333;padding:10px;margin-bottom:15px">
-<div style="font-weight:bold;background:#1a7a5a;color:#fff;padding:5px;margin:-10px -10px 10px -10px">OBSERVACIONES</div>
-<div style="font-size:11px;min-height:60px">${data.observaciones}</div>
-</div>`;
+function handleImageCapture(e) {
+  const files = e.target.files;
+  if (!files) return;
+  Array.from(files).forEach(function(file) {
+    const r = new FileReader();
+    r.onload = function(ev) { reportImages.push(ev.target.result); renderImages(); };
+    r.readAsDataURL(file);
+  });
+  e.target.value = '';
 }
 
-if(reportImages.length>0){
-h+=`<div style="border:1px solid #333;padding:10px;margin-bottom:15px">
-<div style="font-weight:bold;background:#1a7a5a;color:#fff;padding:5px;margin:-10px -10px 10px -10px">EVIDENCIA FOTOGRÁFICA (${reportImages.length} fotos)</div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">`;
-reportImages.forEach((img,i)=>{
-h+=`<div style="border:1px solid #ccc;padding:5px"><img src="${img}" style="width:100%;height:150px;object-fit:cover"><div style="font-size:9px;text-align:center;margin-top:3px">Foto ${i+1}</div></div>`;
-});
-h+=`</div></div>`;
+function renderImages() {
+  const g = document.getElementById('imageGrid');
+  g.innerHTML = '';
+  reportImages.forEach(function(img, i) {
+    const d = document.createElement('div');
+    d.className = 'image-item';
+    d.innerHTML = '<img src="' + img + '"><button class="remove-img" onclick="removeImage(' + i + ')">×</button>';
+    g.appendChild(d);
+  });
+  const b = document.createElement('button');
+  b.className = 'add-image-btn';
+  b.onclick = captureImage;
+  b.textContent = '📷+';
+  g.appendChild(b);
 }
 
-h+=`<div style="margin-top:30px">
-<table style="width:100%;border-collapse:collapse">
-<tr>
-<td style="width:50%;padding:20px;text-align:center;border:1px solid #333">
-<div style="height:80px;margin-bottom:10px">
-${signatureData1?`<img src="${signatureData1}" style="max-height:80px;max-width:200px">`:''}
-</div>
-<div style="border-top:1px solid #000;padding-top:5px">
-<div style="font-size:11px;font-weight:bold">${data.tecnico||'_________________'}</div>
-<div style="font-size:10px">TÉCNICO QUE REALIZA EL MANTENIMIENTO</div>
-</div>
-</td>
-<td style="width:50%;padding:20px;text-align:center;border:1px solid #333">
-<div style="height:80px;margin-bottom:10px">
-${signatureData2?`<img src="${signatureData2}" style="max-height:80px;max-width:200px">`:''}
-</div>
-<div style="border-top:1px solid #000;padding-top:5px">
-<div style="font-size:11px;font-weight:bold">${data.supervisor||'_________________'}</div>
-<div style="font-size:10px">SUPERVISOR QUE REVISA Y APRUEBA</div>
-</div>
-</td>
-</tr>
-</table>
-</div>
-
-<div style="margin-top:30px;padding-top:10px;border-top:2px solid #1a7a5a;display:flex;justify-content:space-between;align-items:center">
-  <div style="font-size:9px;color:#666">
-    <b>SIY Soluciones Integrales Yerukim</b><br>
-    PTAR - Sistema de Gestión de Mantenimiento
-  </div>
-  <div style="font-size:9px;color:#666;text-align:right">
-    Generado: ${new Date().toLocaleString('es-MX')}<br>
-    Usuario: ${currentUser?currentUser.name:'Sistema'}
-  </div>
-</div>
-</div>`;
-
-return h;
+function removeImage(i) {
+  reportImages.splice(i, 1);
+  renderImages();
 }
 
-function previewReport(){
-if(!currentReportType){showNotification('⚠️ Selecciona tipo');return}
-showNotification('👁️ Generando vista previa...');
-generatePDF();
+const canvas1 = document.getElementById('signatureCanvas1');
+const canvas2 = document.getElementById('signatureCanvas2');
+const ctx1 = canvas1.getContext('2d');
+const ctx2 = canvas2.getContext('2d');
+
+function initCanvas(num) {
+  const canvas = num === 1 ? canvas1 : canvas2;
+  const ctx = num === 1 ? ctx1 : ctx2;
+  const r = canvas.getBoundingClientRect();
+  canvas.width = r.width;
+  canvas.height = r.height;
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
 }
 
-function sendReportEmail(){
-if(!currentReportType){showNotification('⚠️ Genera el PDF primero');return}
-const equipo=document.getElementById('rpEquipo').value;
-const fecha=document.getElementById('rpFecha').value;
-const tecnico=document.getElementById('rpTecnico').value;
-const supervisor=document.getElementById('rpSupervisor').value;
-const subject=`Reporte ${currentReportType.toUpperCase()} - ${equipo} - ${fecha}`;
-const body=`Reporte: ${reportTitles[currentReportType]}\n\nEquipo: ${equipo}\nFecha: ${fecha}\nTécnico: ${tecnico}\nSupervisor: ${supervisor}\n\nAdjunto: PDF con firmas y evidencia fotográfica.\n\nNota: Adjunte el PDF generado desde la app.`;
-window.location.href=`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-showNotification('📧 Abriendo correo...');
+function setupCanvas(canvas, ctx) {
+  let isDrawing = false, lastX = 0, lastY = 0;
+  canvas.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    const t = e.touches[0];
+    const r = canvas.getBoundingClientRect();
+    isDrawing = true;
+    lastX = t.clientX - r.left;
+    lastY = t.clientY - r.top;
+  });
+  canvas.addEventListener('touchmove', function(e) {
+    e.preventDefault();
+    if (!isDrawing) return;
+    const t = e.touches[0];
+    const r = canvas.getBoundingClientRect();
+    const x = t.clientX - r.left;
+    const y = t.clientY - r.top;
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    lastX = x;
+    lastY = y;
+  });
+  canvas.addEventListener('touchend', function() { isDrawing = false; });
+  canvas.addEventListener('mousedown', function(e) {
+    isDrawing = true;
+    lastX = e.offsetX;
+    lastY = e.offsetY;
+  });
+  canvas.addEventListener('mousemove', function(e) {
+    if (!isDrawing) return;
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(e.offsetX, e.offsetY);
+    ctx.stroke();
+    lastX = e.offsetX;
+    lastY = e.offsetY;
+  });
+  canvas.addEventListener('mouseup', function() { isDrawing = false; });
+}
+
+setupCanvas(canvas1, ctx1);
+setupCanvas(canvas2, ctx2);
+
+function clearSignature(num) {
+  const ctx = num === 1 ? ctx1 : ctx2;
+  const canvas = num === 1 ? canvas1 : canvas2;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (num === 1) signatureData1 = null; else signatureData2 = null;
+}
+
+function saveSignature(num) {
+  if (num === 1) {
+    signatureData1 = canvas1.toDataURL();
+    showNotification('✅ Firma del técnico guardada');
+  } else {
+    signatureData2 = canvas2.toDataURL();
+    showNotification('✅ Firma del supervisor guardada');
+  }
+}
+
+async function generatePDF() {
+  if (!currentReportType) { showNotification('⚠️ Selecciona tipo'); return; }
+  if (!signatureData1 || !signatureData2) { showNotification('⚠️ Faltan las dos firmas'); return; }
+
+  const data = {
+    numero: document.getElementById('rpNumero').value || 'S/N',
+    fecha: document.getElementById('rpFecha').value,
+    area: document.getElementById('rpArea').value,
+    equipo: document.getElementById('rpEquipo').value,
+    marca: document.getElementById('rpMarca').value,
+    serie: document.getElementById('rpSerie').value,
+    economico: document.getElementById('rpEconomico').value,
+    tipo: document.getElementById('rpTipo').value,
+    tecnico: document.getElementById('rpTecnico').value,
+    supervisor: document.getElementById('rpSupervisor').value,
+    proximo: document.getElementById('rpProximo').value,
+    observaciones: document.getElementById('rpObservaciones').value
+  };
+
+  if (!data.fecha || !data.equipo) { showNotification('⚠️ Completa fecha y equipo'); return; }
+
+  const checklist = [];
+  document.querySelectorAll('.checklist-section').forEach(function(s) {
+    const title = s.querySelector('.checklist-title').textContent;
+    const items = [];
+    s.querySelectorAll('.checklist-item').forEach(function(it) {
+      const text = it.querySelector('.checklist-item-text').textContent;
+      let status = 'N/A';
+      if (it.querySelector('.ok')) status = 'OK';
+      if (it.querySelector('.no')) status = 'NO';
+      if (it.querySelector('.na')) status = 'N/A';
+      items.push({ text: text, status: status });
+    });
+    checklist.push({ title: title, items: items });
+  });
+
+  showNotification('📄 Generando PDF...');
+
+  const html = buildPDFHTML(data, checklist);
+  const container = document.getElementById('pdfContainer');
+  container.innerHTML = html;
+  container.style.display = 'block';
+
+  await new Promise(function(r) { setTimeout(r, 800); });
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p', 'mm', 'letter');
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = pdf.internal.pageSize.getHeight();
+    const margin = 10;
+
+    const canvas = await html2canvas(container, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      logging: false
+    });
+
+    const imgData = canvas.toDataURL('image/png');
+    const imgWidth = pdfWidth - (margin * 2);
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+    let heightLeft = imgHeight;
+    let position = 0;
+
+    pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+    heightLeft -= pdfHeight;
+
+    while (heightLeft > 0) {
+      position = heightLeft - imgHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+      heightLeft -= pdfHeight;
+    }
+
+    pdf.save('Reporte_' + currentReportType + '_' + data.fecha + '.pdf');
+    showNotification('✅ PDF generado exitosamente');
+  } catch (e) {
+    showNotification('❌ Error: ' + e.message);
+    console.error(e);
+  }
+
+  container.style.display = 'none';
+}
+
+function buildPDFHTML(data, checklist) {
+  const title = reportTitles[currentReportType];
+  let h = '<div style="font-family:Arial,sans-serif;padding:20px;color:#000;background:#fff">';
+  h += '<table style="width:100%;border-collapse:collapse;margin-bottom:10px"><tr>';
+  h += '<td style="width:65%;padding:10px;vertical-align:middle"><img src="' + SIY_LOGO_PNG + '" style="width:100%;max-width:450px;height:auto;display:block" /></td>';
+  h += '<td style="width:35%;padding:10px;text-align:right;vertical-align:middle;border-left:3px solid #1a7a5a">';
+  h += '<div style="font-size:12px;font-weight:bold;color:#1a7a5a">SISTEMA DE GESTIÓN</div>';
+  h += '<div style="font-size:12px;font-weight:bold;color:#1a7a5a">DE MANTENIMIENTO</div>';
+  h += '<div style="font-size:10px;color:#666;margin-top:10px">PTAR - Aguas Residuales</div>';
+  h += '<div style="font-size:10px;color:#666">SIY Soluciones Integrales Yerukim</div>';
+  h += '</td></tr></table>';
+  h += '<div style="background:#1a7a5a;color:#fff;padding:10px;text-align:center;font-size:13px;font-weight:bold;margin-bottom:15px;border-radius:4px">' + title + '</div>';
+  h += '<div style="border:1px solid #333;padding:10px;margin-bottom:15px">';
+  h += '<div style="font-weight:bold;background:#1a7a5a;color:#fff;padding:5px;margin:-10px -10px 10px -10px">DATOS GENERALES</div>';
+  h += '<table style="width:100%;font-size:11px">';
+  h += '<tr><td style="padding:4px"><b>No. Reporte:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">' + data.numero + '</td><td style="padding:4px"><b>Fecha:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">' + data.fecha + '</td></tr>';
+  h += '<tr><td style="padding:4px"><b>Área:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">' + data.area + '</td><td style="padding:4px"><b>Equipo/TAG:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">' + data.equipo + '</td></tr>';
+  h += '<tr><td style="padding:4px"><b>Marca/Modelo:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">' + (data.marca || '-') + '</td><td style="padding:4px"><b>No. Serie:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">' + (data.serie || '-') + '</td></tr>';
+  h += '<tr><td style="padding:4px"><b>No. Económico:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">' + (data.economico || '-') + '</td><td style="padding:4px"><b>Tipo Mantto:</b></td><td style="padding:4px;border-bottom:1px solid #ccc">' + data.tipo + '</td></tr>';
+  h += '<tr><td style="padding:4px"><b>Próximo Servicio:</b></td><td colspan="3" style="padding:4px;border-bottom:1px solid #ccc">' + (data.proximo || '-') + '</td></tr>';
+  h += '</table></div>';
+  h += '<div style="border:1px solid #333;padding:10px;margin-bottom:15px">';
+  h += '<div style="font-weight:bold;background:#1a7a5a;color:#fff;padding:5px;margin:-10px -10px 10px -10px">LISTA DE VERIFICACIÓN</div>';
+  h += '<table style="width:100%;border-collapse:collapse;font-size:10px"><thead><tr style="background:#f0f0f0">';
+  h += '<th style="border:1px solid #333;padding:5px;text-align:left;width:60%">PUNTO DE INSPECCIÓN</th>';
+  h += '<th style="border:1px solid #333;padding:5px;width:10%">OK</th>';
+  h += '<th style="border:1px solid #333;padding:5px;width:10%">NO</th>';
+  h += '<th style="border:1px solid #333;padding:5px;width:10%">N/A</th>';
+  h += '<th style="border:1px solid #333;padding:5px;width:10%">OBS</th>';
+  h += '</tr></thead><tbody>';
+
+  checklist.forEach(function(section) {
+    h += '<tr><td colspan="5" style="background:#e8f5e9;padding:5px;font-weight:bold;border:1px solid #333">' + section.title + '</td></tr>';
+    section.items.forEach(function(item) {
+      const ok = item.status === 'OK' ? '✓' : '';
+      const no = item.status === 'NO' ? '✓' : '';
+      const na = item.status === 'N/A' ? '✓' : '';
+      h += '<tr>';
+      h += '<td style="border:1px solid #333;padding:4px">' + item.text + '</td>';
+      h += '<td style="border:1px solid #333;padding:4px;text-align:center">' + ok + '</td>';
+      h += '<td style="border:1px solid #333;padding:4px;text-align:center">' + no + '</td>';
+      h += '<td style="border:1px solid #333;padding:4px;text-align:center">' + na + '</td>';
+      h += '<td style="border:1px solid #333;padding:4px"></td>';
+      h += '</tr>';
+    });
+  });
+
+  h += '</tbody></table></div>';
+
+  if (data.observaciones) {
+    h += '<div style="border:1px solid #333;padding:10px;margin-bottom:15px">';
+    h += '<div style="font-weight:bold;background:#1a7a5a;color:#fff;padding:5px;margin:-10px -10px 10px -10px">OBSERVACIONES</div>';
+    h += '<div style="font-size:11px;min-height:60px">' + data.observaciones + '</div>';
+    h += '</div>';
+  }
+
+  if (reportImages.length > 0) {
+    h += '<div style="border:1px solid #333;padding:10px;margin-bottom:15px">';
+    h += '<div style="font-weight:bold;background:#1a7a5a;color:#fff;padding:5px;margin:-10px -10px 10px -10px">EVIDENCIA FOTOGRÁFICA (' + reportImages.length + ' fotos)</div>';
+    h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
+    reportImages.forEach(function(img, i) {
+      h += '<div style="border:1px solid #ccc;padding:5px"><img src="' + img + '" style="width:100%;height:150px;object-fit:cover"><div style="font-size:9px;text-align:center;margin-top:3px">Foto ' + (i + 1) + '</div></div>';
+    });
+    h += '</div></div>';
+  }
+
+  h += '<div style="margin-top:30px"><table style="width:100%;border-collapse:collapse"><tr>';
+  h += '<td style="width:50%;padding:20px;text-align:center;border:1px solid #333">';
+  h += '<div style="height:80px;margin-bottom:10px">';
+  if (signatureData1) h += '<img src="' + signatureData1 + '" style="max-height:80px;max-width:200px">';
+  h += '</div>';
+  h += '<div style="border-top:1px solid #000;padding-top:5px">';
+  h += '<div style="font-size:11px;font-weight:bold">' + (data.tecnico || '_________________') + '</div>';
+  h += '<div style="font-size:10px">TÉCNICO QUE REALIZA EL MANTENIMIENTO</div>';
+  h += '</div></td>';
+  h += '<td style="width:50%;padding:20px;text-align:center;border:1px solid #333">';
+  h += '<div style="height:80px;margin-bottom:10px">';
+  if (signatureData2) h += '<img src="' + signatureData2 + '" style="max-height:80px;max-width:200px">';
+  h += '</div>';
+  h += '<div style="border-top:1px solid #000;padding-top:5px">';
+  h += '<div style="font-size:11px;font-weight:bold">' + (data.supervisor || '_________________') + '</div>';
+  h += '<div style="font-size:10px">SUPERVISOR QUE REVISA Y APRUEBA</div>';
+  h += '</div></td>';
+  h += '</tr></table></div>';
+
+  h += '<div style="margin-top:30px;padding-top:10px;border-top:2px solid #1a7a5a;display:flex;justify-content:space-between;align-items:center">';
+  h += '<div style="font-size:9px;color:#666"><b>SIY Soluciones Integrales Yerukim</b><br>PTAR - Sistema de Gestión de Mantenimiento</div>';
+  h += '<div style="font-size:9px;color:#666;text-align:right">Generado: ' + new Date().toLocaleString('es-MX') + '<br>Usuario: ' + (currentUser ? currentUser.name : 'Sistema') + '</div>';
+  h += '</div></div>';
+
+  return h;
+}
+
+function previewReport() {
+  if (!currentReportType) { showNotification('⚠️ Selecciona tipo'); return; }
+  showNotification('👁️ Generando vista previa...');
+  generatePDF();
+}
+
+function sendReportEmail() {
+  if (!currentReportType) { showNotification('⚠️ Genera el PDF primero'); return; }
+  const equipo = document.getElementById('rpEquipo').value;
+  const fecha = document.getElementById('rpFecha').value;
+  const tecnico = document.getElementById('rpTecnico').value;
+  const supervisor = document.getElementById('rpSupervisor').value;
+  const subject = 'Reporte ' + currentReportType.toUpperCase() + ' - ' + equipo + ' - ' + fecha;
+  const body = 'Reporte: ' + reportTitles[currentReportType] + '\n\nEquipo: ' + equipo + '\nFecha: ' + fecha + '\nTécnico: ' + tecnico + '\nSupervisor: ' + supervisor + '\n\nAdjunto: PDF con firmas y evidencia fotográfica.\n\nNota: Adjunte el PDF generado desde la app.';
+  window.location.href = 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  showNotification('📧 Abriendo correo...');
 }
 
 // ============ RECURSOS ============
-function registrarEnergia(){const a=parseFloat(document.getElementById('energiaAnt').value);const ac=parseFloat(document.getElementById('energiaAct').value);const p=document.getElementById('energiaPeriodo').value;const c=parseFloat(document.getElementById('energiaCosto').value)||0;if(isNaN(a)||isNaN(ac)){showNotification('⚠️ Ingresa lecturas');return}const con=ac-a;const tot=con*c;const n=new Date();db.energia.push({time:n.toLocaleTimeString('es-MX'),date:n.toLocaleDateString('es-MX'),ant:a,act:ac,consumo:con,periodo:p,costoUnit:c,total:tot});saveDB();document.getElementById('energiaResumen').innerHTML=`<div class="alert alert-success">✅ Consumo: ${con.toFixed(2)} kWh | Costo: $${tot.toFixed(2)}</div>`;showNotification('⚡ Registrado')}
-function agregarQuimico(){const n=document.getElementById('quimNombre').value;const s=parseFloat(document.getElementById('quimStock').value);const u=document.getElementById('quimUnidad').value;const m=parseFloat(document.getElementById('quimMin').value);if(!n||isNaN(s)){showNotification('⚠️ Completa campos');return}db.quimicos.push({nombre:n,stock:s,unid:u,min:m});saveDB();renderQuimicos();showNotification('🧪 Agregado')}
-function renderQuimicos(){const c=document.getElementById('quimicosList');if(!c)return;if(db.quimicos.length===0){c.innerHTML='<div class="alert alert-info">ℹ️ Vacío.</div>';return}c.innerHTML=db.quimicos.map(q=>`<div style="background:rgba(255,255,255,.05);padding:12px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center"><div style="font-size:.85em"><strong>${q.nombre}</strong><br><small>${q.unid} | Mín: ${q.min}</small></div><div style="font-size:.9em;font-weight:700;color:${q.stock<=q.min?'#ef4444':'#4ade80'}">${q.stock}${q.stock<=q.min?' ⚠️':''}</div></div>`).join('')}
+function registrarEnergia() {
+  const a = parseFloat(document.getElementById('energiaAnt').value);
+  const ac = parseFloat(document.getElementById('energiaAct').value);
+  const p = document.getElementById('energiaPeriodo').value;
+  const c = parseFloat(document.getElementById('energiaCosto').value) || 0;
+  if (isNaN(a) || isNaN(ac)) { showNotification('⚠️ Ingresa lecturas'); return; }
+  const con = ac - a;
+  const tot = con * c;
+  const n = new Date();
+  db.energia.push({ time: n.toLocaleTimeString('es-MX'), date: n.toLocaleDateString('es-MX'), ant: a, act: ac, consumo: con, periodo: p, costoUnit: c, total: tot });
+  saveDB();
+  document.getElementById('energiaResumen').innerHTML = '<div class="alert alert-success">✅ Consumo: ' + con.toFixed(2) + ' kWh | Costo: $' + tot.toFixed(2) + '</div>';
+  showNotification('⚡ Registrado');
+}
+
+function agregarQuimico() {
+  const n = document.getElementById('quimNombre').value;
+  const s = parseFloat(document.getElementById('quimStock').value);
+  const u = document.getElementById('quimUnidad').value;
+  const m = parseFloat(document.getElementById('quimMin').value);
+  if (!n || isNaN(s)) { showNotification('⚠️ Completa campos'); return; }
+  db.quimicos.push({ nombre: n, stock: s, unid: u, min: m });
+  saveDB();
+  renderQuimicos();
+  showNotification('🧪 Agregado');
+}
+
+function renderQuimicos() {
+  const c = document.getElementById('quimicosList');
+  if (!c) return;
+  if (db.quimicos.length === 0) {
+    c.innerHTML = '<div class="alert alert-info">ℹ️ Vacío.</div>';
+    return;
+  }
+  c.innerHTML = db.quimicos.map(function(q) {
+    return '<div style="background:rgba(255,255,255,.05);padding:12px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center"><div style="font-size:.85em"><strong>' + q.nombre + '</strong><br><small>' + q.unid + ' | Mín: ' + q.min + '</small></div><div style="font-size:.9em;font-weight:700;color:' + (q.stock <= q.min ? '#ef4444' : '#4ade80') + '">' + q.stock + (q.stock <= q.min ? ' ⚠️' : '') + '</div></div>';
+  }).join('');
+}
 
 // ============ PROCESOS ============
-function renderProcesses(){const c=document.getElementById('processContainer');c.innerHTML='';processes.forEach(p=>{const card=document.createElement('div');card.className='card';card.id=`proc-${p.id}`;let h=`<div class="card-header" onclick="toggleCardById('proc-${p.id}')"><div class="card-icon">${p.icon}</div><div class="card-info"><div class="card-number">${p.number}</div><div class="card-title">${p.title}</div></div><div class="card-arrow">▼</div></div><div class="card-content"><div class="card-inner">`;if(p.operations.length>0){h+=`<div class="section-title op">⚡ Operación</div>`;p.operations.forEach((op,i)=>{h+=`<button class="process-item op" onclick="registerAction(${p.id},'Operación','${op.replace(/'/g,"\\'")}',this)"><span class="p-icon">▶️</span><span class="p-text">${op}</span><span class="p-time" id="time-${p.id}-op-${i}">--:--</span></button>`})}if(p.maintenance.length>0){h+=`<div class="section-title mant">🔧 Mantenimiento</div>`;p.maintenance.forEach((m,i)=>{h+=`<button class="process-item mant" onclick="registerAction(${p.id},'Mantenimiento','${m.replace(/'/g,"\\'")}',this)"><span class="p-icon">🔧</span><span class="p-text">${m}</span><span class="p-time" id="time-${p.id}-mant-${i}">--:--</span></button>`})}h+=`<button class="btn btn-whatsapp" onclick="sendProcessWhatsApp(${p.id})">📱 Enviar</button></div></div>`;card.innerHTML=h;c.appendChild(card)})}
-function renderInsumos(){const c=document.getElementById('insumosList');c.innerHTML='';document.getElementById('insumosTotal').textContent=insumos.length;insumos.forEach(i=>{const b=document.createElement('button');b.className='insumo-item';b.id=`insumo-${i.id}`;b.onclick=()=>toggleInsumo(i.id);let h=`<div class="insumo-checkbox" id="check-${i.id}"></div><div class="insumo-text">${i.text}`;if(i.note)h+=`<span class="insumo-note">${i.note}</span>`;h+=`</div>`;b.innerHTML=h;c.appendChild(b)})}
-function toggleInsumo(id){const b=document.getElementById(`insumo-${id}`);const c=document.getElementById(`check-${id}`);if(selectedInsumos.has(id)){selectedInsumos.delete(id);b.classList.remove('selected');c.textContent=''}else{selectedInsumos.add(id);b.classList.add('selected');c.textContent='✓'}document.getElementById('insumosCount').textContent=selectedInsumos.size}
-function toggleSelectAll(){if(selectedInsumos.size===insumos.length){insumos.forEach(i=>{selectedInsumos.delete(i.id);document.getElementById(`insumo-${i.id}`).classList.remove('selected');document.getElementById(`check-${i.id}`).textContent=''})}else{insumos.forEach(i=>{selectedInsumos.add(i.id);document.getElementById(`insumo-${i.id}`).classList.add('selected');document.getElementById(`check-${i.id}`).textContent='✓'})}document.getElementById('insumosCount').textContent=selectedInsumos.size}
-function registerAction(pid,type,act,btn){const n=new Date();const t=`${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;const d=n.toLocaleDateString('es-MX');btn.querySelectorAll('.p-time').forEach(el=>el.textContent=t);const p=processes.find(x=>x.id===pid);activityLog.push({time:t,date:d,process:p.number,type,action:act,user:currentUser.name});if(type==='Operación')opCount++;else mantCount++;updateStats();renderLog();showNotification(`✅ ${type}: ${t}`);btn.style.background=type==='Operación'?'rgba(96,165,250,.4)':'rgba(251,191,36,.4)';setTimeout(()=>btn.style.background='',1500)}
-function updateStats(){document.getElementById('finishOps').textContent=opCount;document.getElementById('finishMant').textContent=mantCount;document.getElementById('finishInsumos').textContent=selectedInsumos.size;document.getElementById('finishTotal').textContent=activityLog.length+selectedInsumos.size}
-function renderLog(){const c=document.getElementById('logEntries');c.innerHTML='';[...activityLog].reverse().forEach(e=>{const d=document.createElement('div');d.className='log-entry';d.innerHTML=`<div class="log-time">🕐 ${e.time} - ${e.date} | 👤 ${e.user}</div><div class="log-text"><strong>${e.process}</strong> | ${e.type}: ${e.action}</div>`;c.appendChild(d)})}
-function clearLog(){if(!confirm('¿Limpiar?'))return;activityLog=[];opCount=0;mantCount=0;selectedInsumos.clear();insumos.forEach(i=>{const b=document.getElementById(`insumo-${i.id}`);if(b){b.classList.remove('selected');document.getElementById(`check-${i.id}`).textContent=''}});document.getElementById('insumosCount').textContent='0';updateStats();renderLog()}
+function renderProcesses() {
+  const c = document.getElementById('processContainer');
+  c.innerHTML = '';
+  processes.forEach(function(p) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'proc-' + p.id;
+    let h = '<div class="card-header" onclick="toggleCardById(\'proc-' + p.id + '\')"><div class="card-icon">' + p.icon + '</div><div class="card-info"><div class="card-number">' + p.number + '</div><div class="card-title">' + p.title + '</div></div><div class="card-arrow">▼</div></div><div class="card-content"><div class="card-inner">';
+    if (p.operations.length > 0) {
+      h += '<div class="section-title op">⚡ Operación</div>';
+      p.operations.forEach(function(op, i) {
+        h += '<button class="process-item op" onclick="registerAction(' + p.id + ',\'Operación\',\'' + op.replace(/'/g, "\\'") + '\',this)"><span class="p-icon">▶️</span><span class="p-text">' + op + '</span><span class="p-time" id="time-' + p.id + '-op-' + i + '">--:--</span></button>';
+      });
+    }
+    if (p.maintenance.length > 0) {
+      h += '<div class="section-title mant">🔧 Mantenimiento</div>';
+      p.maintenance.forEach(function(m, i) {
+        h += '<button class="process-item mant" onclick="registerAction(' + p.id + ',\'Mantenimiento\',\'' + m.replace(/'/g, "\\'") + '\',this)"><span class="p-icon">🔧</span><span class="p-text">' + m + '</span><span class="p-time" id="time-' + p.id + '-mant-' + i + '">--:--</span></button>';
+      });
+    }
+    h += '<button class="btn btn-whatsapp" onclick="sendProcessWhatsApp(' + p.id + ')">📱 Enviar</button></div></div>';
+    card.innerHTML = h;
+    c.appendChild(card);
+  });
+}
 
-function sendProcessWhatsApp(id){const p=processes.find(x=>x.id===id);const a=activityLog.filter(x=>x.process===p.number);let m=`🌊 *PTAR SIY*\n📋 *${p.number}: ${p.title}*\n📅 ${new Date().toLocaleDateString('es-MX')}\n👤 ${currentUser.name}\n\n`;if(a.length===0)m+='⚠️ Sin actividades.';else a.forEach(x=>m+=`${x.type==='Operación'?'⚡':'🔧'} [${x.time}] ${x.action}\n`);m+=`\n📊 Total: ${a.length}`;document.getElementById('whatsappMessage').value=m;document.getElementById('whatsappModal').classList.add('active')}
-function sendFinishWhatsApp(){if(activityLog.length===0&&selectedInsumos.size===0){showNotification('⚠️ Sin actividades');return}let m=`🌊 *PTAR SIY*\n🏁 *FIN DE JORNADA*\n📅 ${new Date().toLocaleDateString('es-MX')}\n🕐 ${new Date().toLocaleTimeString('es-MX')}\n👤 ${currentUser.name}\n\n━━━\n📊 *RESUMEN*\n⚡ Op: ${opCount}\n🔧 Mant: ${mantCount}\n📦 Ins: ${selectedInsumos.size}\n✅ TOTAL: ${activityLog.length+selectedInsumos.size}\n━━━\n\n`;processes.forEach(p=>{const a=activityLog.filter(x=>x.process===p.number);if(a.length>0){m+=`🔹 *${p.number}*\n`;a.forEach(x=>m+=`  ${x.type==='Operación'?'⚡':'🔧'} [${x.time}] ${x.action}\n`);m+='\n'}});if(selectedInsumos.size>0){m+='📦 *INSUMOS:*\n';insumos.forEach(i=>{if(selectedInsumos.has(i.id)){m+=`☑️ ${i.text}`;if(i.note)m+=` _(${i.note})_`;m+='\n'}})}m+='\n🌿 *SIY Yerukim*';document.getElementById('whatsappMessage').value=m;document.getElementById('whatsappModal').classList.add('active')}
-function sendInsumosWhatsApp(){if(selectedInsumos.size===0){showNotification('⚠️ Selecciona insumos');return}let m=`🌊 *PTAR SIY*\n📦 *SOLICITUD DE INSUMOS*\n📅 ${new Date().toLocaleDateString('es-MX')}\n👤 ${currentUser.name}\n\n`;let c=1;insumos.forEach(i=>{if(selectedInsumos.has(i.id)){m+=`${c}. *${i.text}*`;if(i.note)m+=`\n   _${i.note}_`;m+='\n\n';c++}});m+=`Total: *${selectedInsumos.size}*\n🌿 *SIY Yerukim*`;document.getElementById('whatsappMessage').value=m;document.getElementById('whatsappModal').classList.add('active')}
-function sendAllWhatsApp(){let m=`🌊 *PTAR SIY*\n📋 *REPORTE COMPLETO*\n📅 ${new Date().toLocaleDateString('es-MX')}\n🕐 ${new Date().toLocaleTimeString('es-MX')}\n👤 ${currentUser.name}\n\n`;processes.forEach(p=>{const a=activityLog.filter(x=>x.process===p.number);if(a.length>0){m+=`━━━ *${p.number}* ━━\n`;a.forEach(x=>m+=`${x.type==='Operación'?'⚡':'🔧'} [${x.time}] ${x.action}\n`);m+='\n'}});if(selectedInsumos.size>0){m+=`📦 *INSUMOS (${selectedInsumos.size}):*\n`;insumos.forEach(i=>{if(selectedInsumos.has(i.id))m+=`☑️ ${i.text}\n`});m+='\n'}m+=`📊 Total: ${activityLog.length}`;document.getElementById('whatsappMessage').value=m;document.getElementById('whatsappModal').classList.add('active')}
-function confirmWhatsApp(){const n=document.getElementById('whatsappNumber').value.trim();const m=document.getElementById('whatsappMessage').value;if(!m){showNotification('⚠️ Sin mensaje');return}const u=n?`https://wa.me/${n}?text=${encodeURIComponent(m)}`:`https://wa.me/?text=${encodeURIComponent(m)}`;const l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener noreferrer';document.body.appendChild(l);l.click();document.body.removeChild(l);closeModal()}
-function closeModal(){document.getElementById('whatsappModal').classList.remove('active')}
-function showNotification(t){const n=document.getElementById('notification');n.textContent=t;n.classList.add('show');setTimeout(()=>n.classList.remove('show'),2500)}
+function renderInsumos() {
+  const c = document.getElementById('insumosList');
+  c.innerHTML = '';
+  document.getElementById('insumosTotal').textContent = insumos.length;
+  insumos.forEach(function(i) {
+    const b = document.createElement('button');
+    b.className = 'insumo-item';
+    b.id = 'insumo-' + i.id;
+    b.onclick = function() { toggleInsumo(i.id); };
+    let h = '<div class="insumo-checkbox" id="check-' + i.id + '"></div><div class="insumo-text">' + i.text;
+    if (i.note) h += '<span class="insumo-note">' + i.note + '</span>';
+    h += '</div>';
+    b.innerHTML = h;
+    c.appendChild(b);
+  });
+}
 
+function toggleInsumo(id) {
+  const b = document.getElementById('insumo-' + id);
+  const c = document.getElementById('check-' + id);
+  if (selectedInsumos.has(id)) {
+    selectedInsumos.delete(id);
+    b.classList.remove('selected');
+    c.textContent = '';
+  } else {
+    selectedInsumos.add(id);
+    b.classList.add('selected');
+    c.textContent = '✓';
+  }
+  document.getElementById('insumosCount').textContent = selectedInsumos.size;
+}
+
+function toggleSelectAll() {
+  if (selectedInsumos.size === insumos.length) {
+    insumos.forEach(function(i) {
+      selectedInsumos.delete(i.id);
+      document.getElementById('insumo-' + i.id).classList.remove('selected');
+      document.getElementById('check-' + i.id).textContent = '';
+    });
+  } else {
+    insumos.forEach(function(i) {
+      selectedInsumos.add(i.id);
+      document.getElementById('insumo-' + i.id).classList.add('selected');
+      document.getElementById('check-' + i.id).textContent = '✓';
+    });
+  }
+  document.getElementById('insumosCount').textContent = selectedInsumos.size;
+}
+
+function registerAction(pid, type, act, btn) {
+  const n = new Date();
+  const t = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0') + ':' + String(n.getSeconds()).padStart(2, '0');
+  const d = n.toLocaleDateString('es-MX');
+  btn.querySelectorAll('.p-time').forEach(function(el) { el.textContent = t; });
+  const p = processes.find(function(x) { return x.id === pid; });
+  activityLog.push({ time: t, date: d, process: p.number, type: type, action: act, user: currentUser.name });
+  if (type === 'Operación') opCount++; else mantCount++;
+  updateStats();
+  renderLog();
+  showNotification('✅ ' + type + ': ' + t);
+  btn.style.background = type === 'Operación' ? 'rgba(96,165,250,.4)' : 'rgba(251,191,36,.4)';
+  setTimeout(function() { btn.style.background = ''; }, 1500);
+}
+
+function updateStats() {
+  document.getElementById('finishOps').textContent = opCount;
+  document.getElementById('finishMant').textContent = mantCount;
+  document.getElementById('finishInsumos').textContent = selectedInsumos.size;
+  document.getElementById('finishTotal').textContent = activityLog.length + selectedInsumos.size;
+}
+
+function renderLog() {
+  const c = document.getElementById('logEntries');
+  c.innerHTML = '';
+  [...activityLog].reverse().forEach(function(e) {
+    const d = document.createElement('div');
+    d.className = 'log-entry';
+    d.innerHTML = '<div class="log-time">🕐 ' + e.time + ' - ' + e.date + ' | 👤 ' + e.user + '</div><div class="log-text"><strong>' + e.process + '</strong> | ' + e.type + ': ' + e.action + '</div>';
+    c.appendChild(d);
+  });
+}
+
+function clearLog() {
+  if (!confirm('¿Limpiar?')) return;
+  activityLog = [];
+  opCount = 0;
+  mantCount = 0;
+  selectedInsumos.clear();
+  insumos.forEach(function(i) {
+    const b = document.getElementById('insumo-' + i.id);
+    if (b) {
+      b.classList.remove('selected');
+      document.getElementById('check-' + i.id).textContent = '';
+    }
+  });
+  document.getElementById('insumosCount').textContent = '0';
+  updateStats();
+  renderLog();
+}
+
+function sendProcessWhatsApp(id) {
+  const p = processes.find(function(x) { return x.id === id; });
+  const a = activityLog.filter(function(x) { return x.process === p.number; });
+  let m = '🌊 *PTAR SIY*\n📋 *' + p.number + ': ' + p.title + '*\n📅 ' + new Date().toLocaleDateString('es-MX') + '\n👤 ' + currentUser.name + '\n\n';
+  if (a.length === 0) m += '⚠️ Sin actividades.';
+  else a.forEach(function(x) { m += (x.type === 'Operación' ? '⚡' : '🔧') + ' [' + x.time + '] ' + x.action + '\n'; });
+  m += '\n📊 Total: ' + a.length;
+  document.getElementById('whatsappMessage').value = m;
+  document.getElementById('whatsappModal').classList.add('active');
+}
+
+function sendFinishWhatsApp() {
+  if (activityLog.length === 0 && selectedInsumos.size === 0) { showNotification('⚠️ Sin actividades'); return; }
+  let m = '🌊 *PTAR SIY*\n🏁 *FIN DE JORNADA*\n📅 ' + new Date().toLocaleDateString('es-MX') + '\n🕐 ' + new Date().toLocaleTimeString('es-MX') + '\n👤 ' + currentUser.name + '\n\n━━━\n📊 *RESUMEN*\n⚡ Op: ' + opCount + '\n🔧 Mant: ' + mantCount + '\n📦 Ins: ' + selectedInsumos.size + '\n✅ TOTAL: ' + (activityLog.length + selectedInsumos.size) + '\n━━━\n\n';
+  processes.forEach(function(p) {
+    const a = activityLog.filter(function(x) { return x.process === p.number; });
+    if (a.length > 0) {
+      m += '🔹 *' + p.number + '*\n';
+      a.forEach(function(x) { m += '  ' + (x.type === 'Operación' ? '⚡' : '🔧') + ' [' + x.time + '] ' + x.action + '\n'; });
+      m += '\n';
+    }
+  });
+  if (selectedInsumos.size > 0) {
+    m += '📦 *INSUMOS:*\n';
+    insumos.forEach(function(i) {
+      if (selectedInsumos.has(i.id)) {
+        m += '☑️ ' + i.text;
+        if (i.note) m += ' _(' + i.note + ')_';
+        m += '\n';
+      }
+    });
+  }
+  m += '\n🌿 *SIY Yerukim*';
+  document.getElementById('whatsappMessage').value = m;
+  document.getElementById('whatsappModal').classList.add('active');
+}
+
+function sendInsumosWhatsApp() {
+  if (selectedInsumos.size === 0) { showNotification('⚠️ Selecciona insumos'); return; }
+  let m = '🌊 *PTAR SIY*\n📦 *SOLICITUD DE INSUMOS*\n📅 ' + new Date().toLocaleDateString('es-MX') + '\n👤 ' + currentUser.name + '\n\n';
+  let c = 1;
+  insumos.forEach(function(i) {
+    if (selectedInsumos.has(i.id)) {
+      m += c + '. *' + i.text + '*';
+      if (i.note) m += '\n   _' + i.note + '_';
+      m += '\n\n';
+      c++;
+    }
+  });
+  m += 'Total: *' + selectedInsumos.size + '*\n🌿 *SIY Yerukim*';
+  document.getElementById('whatsappMessage').value = m;
+  document.getElementById('whatsappModal').classList.add('active');
+}
+
+function sendAllWhatsApp() {
+  let m = '🌊 *PTAR SIY*\n📋 *REPORTE COMPLETO*\n📅 ' + new Date().toLocaleDateString('es-MX') + '\n🕐 ' + new Date().toLocaleTimeString('es-MX') + '\n👤 ' + currentUser.name + '\n\n';
+  processes.forEach(function(p) {
+    const a = activityLog.filter(function(x) { return x.process === p.number; });
+    if (a.length > 0) {
+      m += '━━━ *' + p.number + '* ━━\n';
+      a.forEach(function(x) { m += (x.type === 'Operación' ? '⚡' : '🔧') + ' [' + x.time + '] ' + x.action + '\n'; });
+      m += '\n';
+    }
+  });
+  if (selectedInsumos.size > 0) {
+    m += '📦 *INSUMOS (' + selectedInsumos.size + '):*\n';
+    insumos.forEach(function(i) {
+      if (selectedInsumos.has(i.id)) m += '☑️ ' + i.text + '\n';
+    });
+    m += '\n';
+  }
+  m += '📊 Total: ' + activityLog.length;
+  document.getElementById('whatsappMessage').value = m;
+  document.getElementById('whatsappModal').classList.add('active');
+}
+
+function confirmWhatsApp() {
+  const n = document.getElementById('whatsappNumber').value.trim();
+  const m = document.getElementById('whatsappMessage').value;
+  if (!m) { showNotification('⚠️ Sin mensaje'); return; }
+  const u = n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(m) : 'https://wa.me/?text=' + encodeURIComponent(m);
+  const l = document.createElement('a');
+  l.href = u;
+  l.target = '_blank';
+  l.rel = 'noopener noreferrer';
+  document.body.appendChild(l);
+  l.click();
+  document.body.removeChild(l);
+  closeModal();
+}
+
+function closeModal() {
+  document.getElementById('whatsappModal').classList.remove('active');
+}
+
+function showNotification(t) {
+  const n = document.getElementById('notification');
+  n.textContent = t;
+  n.classList.add('show');
+  setTimeout(function() { n.classList.remove('show'); }, 2500);
+}
+
+// ============ INIT ============
 preloadLogo();
 loadDB();
-if(checkSession())showMainApp();
+if (checkSession()) showMainApp();
 renderProcesses();
 renderInsumos();
 renderShellyDevices();
@@ -1361,7 +2075,9 @@ renderMantenimientos();
 renderInventario();
 renderQuimicos();
 updateStats();
-if('serviceWorker' in navigator){navigator.serviceWorker.register('service-worker.js').catch(e=>console.log('SW error:',e))}
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js').catch(function(e) { console.log('SW error:', e); });
+}
 </script>
 </body>
 </html>
