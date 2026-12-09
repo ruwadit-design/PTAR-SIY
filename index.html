@@ -10,7 +10,7 @@
 <title>PTAR SIY - Sistema Integral</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
@@ -352,6 +352,22 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 <div class="form-group"><label class="form-label">Red (ej. 192.168.1)</label><input type="text" class="form-input" id="shSubnet" placeholder="192.168.1"></div>
 </div>
 <button class="btn btn-secondary" onclick="shSaveCfg()">💾 Guardar y probar conexión</button>
+</div></div>
+</div>
+<div class="card">
+<div class="card-header" onclick="toggleCard(this)">
+<div class="card-icon" style="background:linear-gradient(135deg,#0ea5e9,#0284c7)">☁️</div>
+<div class="card-info"><div class="card-number">Control remoto</div><div class="card-title">Shelly Cloud (por internet)</div></div>
+<div class="card-arrow">▼</div>
+</div>
+<div class="card-content"><div class="card-inner">
+<div class="alert alert-info">ℹ️ Sirve desde la app instalada (HTTPS) o fuera de la planta. En la app Shelly: <b>Ajustes de usuario → Autorización de nube</b> para ver su servidor y clave. La clave controla TODOS sus equipos: no la comparta. Límite: 1 comando por segundo.</div>
+<div class="form-group"><label class="form-label">Servidor (ej. shelly-103-eu.shelly.cloud)</label><input type="text" class="form-input" id="shCloudServer" placeholder="shelly-XX-eu.shelly.cloud" autocapitalize="off"></div>
+<div class="form-group"><label class="form-label">Clave de autorización</label><input type="password" class="form-input" id="shCloudKey" autocomplete="off"></div>
+<button class="btn btn-secondary" onclick="shSaveCfg().then(shCloudImport)">💾 Guardar e importar mis equipos</button>
+<div class="section-title info">➕ Agregar por ID</div>
+<div class="form-row"><div class="form-group"><label class="form-label">Nombre</label><input type="text" class="form-input" id="shCloudName"></div><div class="form-group"><label class="form-label">ID del equipo</label><input type="text" class="form-input" id="shCloudId" placeholder="ej. 34945479a0b1" autocapitalize="off"></div></div>
+<button class="btn btn-primary" onclick="shCloudAdd()">☁️ Agregar equipo de la nube</button>
 </div></div>
 </div>
 <div class="card">
@@ -728,6 +744,11 @@ async function shDetectProxy() {
 function shUrl(ip, path) { return (SH_PROXY ? SH_PROXY + '/shelly/' + ip : 'http://' + ip) + path; }
 function shErr(e) {
   const m = e && e.message || '';
+  if (m === 'CLOUDCFG') return 'Falta el servidor o la clave de Shelly Cloud (pestaña Conexión y red)';
+  if (m === 'CLOUDOFF') return 'El equipo no está conectado a la nube';
+  if (m === 'RATE') return 'Límite de la nube (1 petición/seg): espere un momento';
+  if (m === 'CORS') return 'No se pudo contactar a Shelly Cloud (internet, servidor mal escrito, o el navegador lo bloquea)';
+  if (/^CLOUD:/.test(m)) return 'Shelly Cloud: ' + m.slice(6, 80);
   if (m === 'AUTH') return 'Requiere usuario y contraseña (use el modo Proxy)';
   if (m === 'TIMEOUT') return 'Sin respuesta (apagado o IP incorrecta)';
   if (/^HTTP 5(02|04)/.test(m)) return 'El proxy no alcanza el equipo';
@@ -767,7 +788,9 @@ function num(x) { return typeof x === 'number' && isFinite(x) ? x : 0; }
 function shKeepNames(d, n) { const old = d.relaysState || []; const out = []; for (let i = 0; i < n; i++) out.push({ id: i, name: (old[i] && old[i].name) || 'Relay ' + (i + 1), state: false, power: 0 }); return out; }
 
 async function shReadGen2(d) {
-  const r = await shReq(d, '/rpc/Shelly.GetStatus'); const S = r.result || r;
+  const r = await shReq(d, '/rpc/Shelly.GetStatus'); shParseGen2(d, r.result || r);
+}
+function shParseGen2(d, S) {
   const sw = Object.keys(S).filter(k => /^switch:\d+$/.test(k)).sort((a, b) => parseInt(a.split(':')[1]) - parseInt(b.split(':')[1]));
   const rs = shKeepNames(d, sw.length);
   sw.forEach((k, i) => { const o = S[k]; rs[i].state = !!o.output; rs[i].power = num(o.apower); rs[i].voltage = o.voltage; rs[i].current = o.current; if (o.aenergy) rs[i].energy = num(o.aenergy.total) / 1000; if (o.temperature) rs[i].temp = o.temperature.tC; });
@@ -784,8 +807,8 @@ async function shReadGen2(d) {
   d.sensorData = (t || h) ? { temperature: t ? t.tC : undefined, humidity: h ? h.rh : undefined } : null;
   d.rssi = S.wifi ? S.wifi.rssi : null;
 }
-async function shReadGen1(d) {
-  const S = await shReq(d, '/status');
+async function shReadGen1(d) { shParseGen1(d, await shReq(d, '/status')); }
+function shParseGen1(d, S) {
   const rl = S.relays || []; const rs = shKeepNames(d, rl.length);
   rl.forEach((o, i) => { rs[i].state = !!o.ison; rs[i].power = num((S.meters && S.meters[i] && S.meters[i].power)); });
   d.relaysState = rs; d.relays = rs.length;
@@ -800,8 +823,8 @@ async function shRefresh(id, quiet) {
   const d = db.shelly.find(x => x.id === id); if (!d || d.busy) return;
   d.busy = true; if (!quiet) shPaint(d, 'loading');
   try {
-    if (!d.gen) await shDetect(d);
-    if (d.gen === 2) await shReadGen2(d); else await shReadGen1(d);
+    if (d.cloud) await shCloudRead(d);
+    else { if (!d.gen) await shDetect(d); if (d.gen === 2) await shReadGen2(d); else await shReadGen1(d); }
     d.online = true; d.err = ''; d.lastSeen = Date.now();
   } catch (e) { d.online = false; d.err = shErr(e); if (e.message === 'AUTH') d.gen = d.gen || 0; }
   d.busy = false; saveDB(); renderShellyDevices();
@@ -813,8 +836,10 @@ async function shSetRelay(id, ri, on) {
   const r = d.relaysState[ri]; shPaint(d, 'loading');
   let ok = false;
   try {
-    if (!d.gen) await shDetect(d);
-    if (d.gen === 2) { await shReq(d, '/rpc/Switch.Set?id=' + ri + '&on=' + (on ? 'true' : 'false')); ok = true; }
+    if (d.cloud) { await shCloudSet(d, ri, on); ok = true; }
+    else if (!d.gen) await shDetect(d);
+    if (d.cloud) { }
+    else if (d.gen === 2) { await shReq(d, '/rpc/Switch.Set?id=' + ri + '&on=' + (on ? 'true' : 'false')); ok = true; }
     else { const j = await shReq(d, '/relay/' + ri + '?turn=' + (on ? 'on' : 'off')); ok = j.ison === undefined || j.ison === on; }
   } catch (e) { d.err = shErr(e); showNotification('❌ ' + d.name + ': ' + d.err); }
   logShelly(d.name, r ? r.name : 'Relay ' + (ri + 1), on ? 'ON' : 'OFF', ok ? '✅' : '❌');
@@ -889,7 +914,7 @@ function renderShellyDevices() {
     const cls = d.online === true ? 'online' : (d.online === false ? 'offline' : '');
     const txt = d.busy ? 'Conectando...' : d.online === true ? 'En línea' : d.online === false ? 'Sin conexión' : 'Sin verificar';
     const dot = d.busy ? 'loading' : d.online === false ? 'off' : (d.online === true ? '' : 'loading');
-    let h = '<div class="shelly-device ' + cls + '" id="shelly-dev-' + d.id + '"><div class="shelly-header"><div><div class="shelly-name">' + esc(d.name) + '</div><div class="shelly-ip">' + esc(d.ip) + ' • ' + esc(d.model || d.type) + (d.gen ? ' • Gen' + d.gen : '') + '</div></div><div class="shelly-status"><div class="shelly-status-dot ' + dot + '" id="shelly-dot-' + d.id + '"></div><span id="shelly-status-text-' + d.id + '">' + txt + '</span></div></div>';
+    let h = '<div class="shelly-device ' + cls + '" id="shelly-dev-' + d.id + '"><div class="shelly-header"><div><div class="shelly-name">' + esc(d.name) + '</div><div class="shelly-ip">' + (d.cloud ? '☁️ ' + esc(d.cloudId) : esc(d.ip)) + ' • ' + esc(d.model || d.type) + (d.gen ? ' • Gen' + d.gen : '') + '</div></div><div class="shelly-status"><div class="shelly-status-dot ' + dot + '" id="shelly-dot-' + d.id + '"></div><span id="shelly-status-text-' + d.id + '">' + txt + '</span></div></div>';
     if (d.online === false && d.err) h += '<div class="alert alert-danger" style="font-size:.75em;margin:6px 0">⚠️ ' + esc(d.err) + '</div>';
     const E = d.energyData;
     if (E && E.kind === '3ph') {
@@ -905,7 +930,7 @@ function renderShellyDevices() {
       h += '<div class="shelly-relays">' + d.relaysState.map((r, i) => '<div class="shelly-relay ' + (r.state ? 'on' : 'off') + '"><div class="shelly-relay-name" onclick="renameRelay(' + d.id + ',' + i + ')" title="Toque para renombrar">' + esc(r.name) + '</div><button class="shelly-toggle ' + (r.state ? 'on' : 'off') + '" onclick="toggleShellyRelay(' + d.id + ',' + i + ')" ' + (d.online === false ? 'disabled style="opacity:.4"' : '') + '></button>' + (r.power > 0 ? '<div class="shelly-power">⚡ ' + r.power.toFixed(1) + ' W</div>' : '') + '</div>').join('') + '</div>';
     }
     h += '<div style="font-size:.68em;opacity:.55;margin-top:8px;text-align:right">' + (d.rssi ? '📶 ' + d.rssi + ' dBm · ' : '') + ago(d.lastSeen) + '</div>';
-    h += '<div class="shelly-actions"><button class="shelly-btn-refresh" onclick="shRefresh(' + d.id + ')">🔄</button><button class="shelly-btn-refresh" onclick="editShellyDevice(' + d.id + ')">✏️</button><button class="shelly-btn-refresh" onclick="window.open(\'http://' + esc(d.ip) + '\',\'_blank\')" title="Abrir web del equipo">🌐</button><button class="shelly-btn-delete" onclick="deleteShellyDevice(' + d.id + ')">🗑️</button></div></div>';
+    h += '<div class="shelly-actions"><button class="shelly-btn-refresh" onclick="shRefresh(' + d.id + ')">🔄</button><button class="shelly-btn-refresh" onclick="editShellyDevice(' + d.id + ')">✏️</button><button class="shelly-btn-refresh" onclick="' + (d.cloud ? 'return false' : 'window.open(\'http://' + esc(d.ip) + '\',\'_blank\')') + '" title="' + (d.cloud ? 'Equipo en la nube' : 'Abrir web del equipo') + '">' + (d.cloud ? '☁️' : '🌐') + '</button><button class="shelly-btn-delete" onclick="deleteShellyDevice(' + d.id + ')">🗑️</button></div></div>';
     return h;
   }).join('');
 }
@@ -919,10 +944,13 @@ function shRenderConn() {
   else if (location.protocol === 'https:') st = '<div class="alert alert-danger">⚠️ Esta página usa HTTPS: el navegador bloquea los comandos a los Shelly (HTTP). Abra la app desde el servidor local: <b>http://IP-DE-LA-PC:8081</b></div>';
   else st = '<div class="alert alert-warning">⚡ Modo DIRECTO (sin proxy). Funciona sólo con Shelly sin contraseña. Para contraseña/Pro con autenticación use <b>servidor-ptar.js</b>.</div>';
   document.getElementById('shellyConnState').innerHTML = st;
-  document.getElementById('shMode').value = cfg.mode; document.getElementById('shProxyUrl').value = cfg.proxyUrl; document.getElementById('shPoll').value = String(cfg.pollSec); document.getElementById('shSubnet').value = cfg.subnet;
+}
+function shFillCfg() {
+  const cfg = shCfg();
+  document.getElementById('shMode').value = cfg.mode; document.getElementById('shProxyUrl').value = cfg.proxyUrl; document.getElementById('shPoll').value = String(cfg.pollSec); document.getElementById('shSubnet').value = cfg.subnet; document.getElementById('shCloudServer').value = cfg.cloudServer || ''; document.getElementById('shCloudKey').value = cfg.cloudKey || '';
 }
 async function shSaveCfg() {
-  db.shellyCfg = { mode: document.getElementById('shMode').value, proxyUrl: document.getElementById('shProxyUrl').value.trim(), pollSec: parseInt(document.getElementById('shPoll').value) || 0, subnet: document.getElementById('shSubnet').value.trim() };
+  db.shellyCfg = { mode: document.getElementById('shMode').value, proxyUrl: document.getElementById('shProxyUrl').value.trim(), pollSec: parseInt(document.getElementById('shPoll').value) || 0, subnet: document.getElementById('shSubnet').value.trim(), cloudServer: document.getElementById('shCloudServer').value.trim(), cloudKey: document.getElementById('shCloudKey').value.trim() };
   saveDB(); SH_PROXY_CHECKED = false; shRenderConn(); await shDetectProxy(); shStartPoll(); showNotification(SH_PROXY ? '✅ Proxy conectado' : 'ℹ️ Configuración guardada'); refreshAllShelly(true);
 }
 
@@ -979,6 +1007,56 @@ function renderShellyLog() {
   c.innerHTML = db.shellyLog.slice(-10).reverse().map(l => '<div class="log-entry"><div class="log-time">🕐 ' + esc(l.time) + ' - ' + esc(l.date) + ' | 👤 ' + esc(l.user) + '</div><div class="log-text"><strong>' + esc(l.device) + '</strong> → ' + esc(l.relay) + ': ' + esc(l.action) + ' (' + esc(l.status) + ')</div></div>').join('');
 }
 function clearShellyLog() { if (!confirm('¿Limpiar historial?')) return; db.shellyLog = []; saveDB(); renderShellyLog(); }
+
+// ---------- SHELLY CLOUD (control remoto por internet, HTTPS) ----------
+let shCloudQ = Promise.resolve();
+function shCloudCfg() { const c = shCfg(); return { server: (c.cloudServer || '').replace(/^https?:\/\//, '').replace(/\/+$/, ''), key: c.cloudKey || '' }; }
+function shCloudCall(path, params, json) {   // cola: máx. 1 petición por segundo (límite de Shelly)
+  const run = async () => {
+    const c = shCloudCfg(); if (!c.server || !c.key) throw new Error('CLOUDCFG');
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+    try {
+      const url = 'https://' + c.server + path + (json ? '?auth_key=' + encodeURIComponent(c.key) : '');
+      const opt = json ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(params) } : { method: 'POST', body: new URLSearchParams(Object.assign({ auth_key: c.key }, params)) };
+      const r = await fetch(url, Object.assign(opt, { signal: ctl.signal }));
+      if (r.status === 429) throw new Error('RATE');
+      const j = await r.json();
+      if (j.isok === false) throw new Error('CLOUD:' + ((j.errors && JSON.stringify(j.errors)) || j.error || 'error'));
+      return j;
+    } catch (e) { if (e.name === 'AbortError') throw new Error('TIMEOUT'); if (e instanceof TypeError) throw new Error('CORS'); throw e; } finally { clearTimeout(t); }
+  };
+  const p = shCloudQ.then(() => new Promise(r => setTimeout(r, 1100))).then(run, run); shCloudQ = p.catch(() => { }); return p;
+}
+async function shCloudRead(d) {
+  const j = await shCloudCall('/device/status', { id: d.cloudId });
+  const D = j.data || {}; if (D.online === false) throw new Error('CLOUDOFF');
+  const S = D.device_status || {};
+  if (Object.keys(S).some(k => /^switch:\d+$|^em1?:\d+$/.test(k))) { d.gen = 2; shParseGen2(d, S); } else { d.gen = 1; shParseGen1(d, S); }
+  d.model = d.model || (D.device_status && D.device_status.device && D.device_status.device.type) || '';
+}
+async function shCloudSet(d, ri, on) {
+  if (d.gen === 2) await shCloudCall('/v2/devices/api/set/switch', { id: d.cloudId, channel: ri, on: !!on }, true);
+  else await shCloudCall('/device/relay/control', { id: d.cloudId, channel: ri, turn: on ? 'on' : 'off' });
+}
+async function shCloudImport() {
+  const c = shCloudCfg(); if (!c.server || !c.key) { showNotification('⚠️ Capture servidor y clave de la nube'); return; }
+  showNotification('☁️ Consultando la nube...');
+  try {
+    const j = await shCloudCall('/interface/device/list', {});
+    const devs = (j.data && j.data.devices) || {}; let n = 0;
+    Object.keys(devs).forEach(id => { if (db.shelly.some(x => x.cloudId === id)) return; const v = devs[id];
+      db.shelly.push({ id: Date.now() + n, name: v.name || v.label || ('Shelly ' + id), ip: '', cloud: true, cloudId: id, type: 'auto', gen: 0, relays: 0, user: '', pass: '', createdAt: new Date().toISOString(), relaysState: [], energyData: null, sensorData: null, online: null }); n++; });
+    saveDB(); renderShellyDevices(); showNotification(n ? '✅ ' + n + ' equipo(s) importados' : 'ℹ️ No se encontraron equipos nuevos (agregue por ID)');
+    db.shelly.filter(x => x.cloud).forEach(x => shRefresh(x.id, true));
+  } catch (e) { showNotification('❌ ' + shErr(e)); }
+}
+function shCloudAdd() {
+  const id = document.getElementById('shCloudId').value.trim(), n = document.getElementById('shCloudName').value.trim() || ('Shelly ' + id);
+  if (!id) { showNotification('⚠️ Capture el ID del equipo'); return; }
+  if (db.shelly.some(x => x.cloudId === id)) { showNotification('⚠️ Ya está agregado'); return; }
+  const d = { id: Date.now(), name: n, ip: '', cloud: true, cloudId: id, type: 'auto', gen: 0, relays: 0, user: '', pass: '', createdAt: new Date().toISOString(), relaysState: [], energyData: null, sensorData: null, online: null };
+  db.shelly.push(d); saveDB(); document.getElementById('shCloudId').value = ''; document.getElementById('shCloudName').value = ''; renderShellyDevices(); shRefresh(d.id);
+}
 
 // ============ MONITOREO ============
 function registrarCaudal() {
@@ -1808,6 +1886,7 @@ updateStats();
 rpRenderTypes();
 rpRenderHistory();
 shRenderConn();
+shFillCfg();
 shStartPoll();
 if (checkSession()) showMainApp(); else shDetectProxy();
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('service-worker.js').catch(e => console.log('SW error:', e)); }
